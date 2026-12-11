@@ -1,0 +1,5 @@
+package ma.pfa.tourisme.planning.entity;
+
+public enum Thematique {
+    EXPERIENCE_COMPLETE, HISTOIRE_PATRIMOINE, SAFARI_CULINAIRE, CULTURE_ARTISANAT, NATURE_RANDONNEE, DESERT_SAHARA, LUXE_SPA
+}

@@ -16,7 +16,7 @@ class Candidat(BaseModel):
 
 
 class ReponseReconnaissance(BaseModel):
-    """codeMonument null : aucun monument reconnu (classe « ordinaire » gagnante ou score sous le seuil).
+    """codeMonument null : aucun monument reconnu (classe négative gagnante ou score sous le seuil).
     scoreConfiance : probabilité du meilleur monument candidat."""
 
     codeMonument: str | None

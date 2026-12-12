@@ -9,8 +9,6 @@ from PIL import Image
 
 from app.schemas import Candidat
 
-PROMPT_ORDINAIRE = "a photo of an ordinary street or building"
-
 
 def prompt_monument(candidat: Candidat) -> str:
     return f"a photo of {candidat.nom} in {candidat.ville}, Morocco"
@@ -25,17 +23,17 @@ class Decision:
 def decider(probabilites: Sequence[float], codes: Sequence[str], seuil: float) -> Decision:
     """Règle de décision, séparée du modèle pour être testée.
 
-    probabilites : softmax sur [candidat 1, ..., candidat n, classe ordinaire] (dernier élément).
+    probabilites : softmax sur [candidat 1, ..., candidat n, classe négative 1, ..., classe négative m].
     Le score renvoyé est toujours celui du meilleur monument (utile pour calibrer le seuil) ;
-    le code est null si la classe ordinaire l'emporte ou si ce score est sous le seuil.
+    le code est null si une classe négative l'emporte (ou fait jeu égal) ou si ce score est sous le seuil.
     """
-    if len(probabilites) != len(codes) + 1:
-        raise ValueError("une probabilité par candidat, plus la classe ordinaire")
-    monuments = list(probabilites[:-1])
+    if not codes or len(probabilites) <= len(codes):
+        raise ValueError("une probabilité par candidat, puis au moins une classe négative")
+    monuments, negatives = probabilites[:len(codes)], probabilites[len(codes):]
     meilleur = max(range(len(monuments)), key=monuments.__getitem__)
     score = float(monuments[meilleur])
-    ordinaire_gagne = probabilites[-1] >= score
-    if ordinaire_gagne or score < seuil:
+    negative_gagne = max(negatives) >= score
+    if negative_gagne or score < seuil:
         return Decision(None, score)
     return Decision(codes[meilleur], score)
 
@@ -48,21 +46,24 @@ def _vecteur(sortie) -> torch.Tensor:
 class ReconnaisseurMonuments:
     """CLIP chargé une seule fois ; les vecteurs texte des prompts sont mis en cache en mémoire."""
 
-    def __init__(self, modele, processeur, seuil: float):
+    def __init__(self, modele, processeur, seuil: float, classes_negatives: Sequence[str]):
+        if not classes_negatives:
+            raise ValueError("au moins une classe négative est nécessaire")
         self.modele = modele
         self.processeur = processeur
         self.seuil = seuil
+        self.classes_negatives = list(classes_negatives)
         self._cache_textes: dict[str, torch.Tensor] = {}
         # Les requêtes arrivent de plusieurs threads ; les tokenizers rapides ne supportent pas les appels simultanés.
         self._verrou = Lock()
 
     @classmethod
-    def charger(cls, nom_modele: str, seuil: float) -> "ReconnaisseurMonuments":
+    def charger(cls, nom_modele: str, seuil: float, classes_negatives: Sequence[str]) -> "ReconnaisseurMonuments":
         from transformers import CLIPModel, CLIPProcessor
 
         modele = CLIPModel.from_pretrained(nom_modele)
         modele.eval()
-        return cls(modele, CLIPProcessor.from_pretrained(nom_modele), seuil)
+        return cls(modele, CLIPProcessor.from_pretrained(nom_modele), seuil, classes_negatives)
 
     @torch.no_grad()
     def vecteurs_texte(self, prompts: Sequence[str]) -> torch.Tensor:
@@ -78,7 +79,7 @@ class ReconnaisseurMonuments:
 
     @torch.no_grad()
     def reconnaitre(self, image: Image.Image, candidats: Sequence[Candidat], seuil: float | None = None) -> Decision:
-        prompts = [prompt_monument(c) for c in candidats] + [PROMPT_ORDINAIRE]
+        prompts = [prompt_monument(c) for c in candidats] + self.classes_negatives
         with self._verrou:
             textes = self.vecteurs_texte(prompts)
             entrees = self.processeur(images=image, return_tensors="pt")

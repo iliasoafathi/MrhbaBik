@@ -33,8 +33,13 @@ $env:HF_HOME = "D:/HFCache"
 
 ## Calibrer SEUIL_VISION
 
-Déposer des photos dans `evaluation/photos/<CODE_MONUMENT>/` (codes dans `evaluation/monuments.json`) et des photos
-sans monument dans `evaluation/photos/AUCUN/`, puis :
+Déposer les photos dans `evaluation/photos/` (codes dans `evaluation/monuments.json`) :
+
+- `<CODE_MONUMENT>/` : le monument, dont des vues intérieures pour les médersas et le palais de la Bahia ;
+- `SELFIE_<CODE_MONUMENT>/` : selfies devant le monument, qui doit être reconnu (taux affiché à part) ;
+- `AUCUN/` : photos sans monument, y compris hors sujet (repas, capture d'écran, pièce moderne).
+
+Puis, service démarré :
 
 ```powershell
 .venv\Scripts\python evaluation/evaluer_reconnaissance.py
@@ -43,8 +48,9 @@ sans monument dans `evaluation/photos/AUCUN/`, puis :
 Le résumé compare plusieurs seuils ; le détail est dans `evaluation/resultats/reconnaissance.csv`. Photos et
 résultats ne sont pas commités.
 
-## Limite connue
+## Classes négatives
 
-La seule classe négative est « ordinary street or building ». Une image sans rapport (photo unie, capture d'écran)
-peut donc être prise pour un monument, parfois avec un score supérieur à 0,9 : relever `SEUIL_VISION` ne suffit pas.
-Mettre aussi ce type d'images dans `evaluation/photos/AUCUN/`.
+La photo est comparée aux monuments candidats et aux classes de `CLASSES_NEGATIVES` (`app/config.py`) : rue ou bâtiment
+ordinaire, portrait sans bâtiment, pièce moderne, nourriture, capture d'écran, image vide. Si l'une d'elles l'emporte,
+`codeMonument` est null. Les garder étroites : un selfie devant un monument ou l'intérieur d'une médersa doivent rester
+reconnus. Après une modification, relancer les tests `modeles` et l'évaluation.

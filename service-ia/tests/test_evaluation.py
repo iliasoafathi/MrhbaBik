@@ -11,7 +11,7 @@ MONUMENTS = json.loads((DOSSIER / "monuments.json").read_text(encoding="utf-8"))
 
 
 def mesure(attendu, code_brut, score):
-    return Mesure("p.jpg", attendu, "Marrakech", code_brut, score, 100)
+    return Mesure("p.jpg", "aucun" if attendu == "AUCUN" else "monument", attendu, "Marrakech", code_brut, score, 100)
 
 
 def test_resultat_selon_le_seuil():
@@ -24,7 +24,7 @@ def test_resultat_selon_le_seuil():
 
 
 def test_evaluation_complete(tmp_path, capsys):
-    for dossier in ["KOUTOUBIA", "AUCUN", "INCONNU"]:
+    for dossier in ["KOUTOUBIA", "SELFIE_KOUTOUBIA", "SELFIE_AUCUN", "AUCUN", "INCONNU"]:
         (tmp_path / dossier).mkdir()
         Image.new("RGB", (2000, 1000)).save(tmp_path / dossier / "a.JPG", "JPEG")
     appels = []
@@ -38,13 +38,23 @@ def test_evaluation_complete(tmp_path, capsys):
         mesures = evaluer(client, photos, MONUMENTS)
 
     villes = {m["ville"] for m in MONUMENTS}
-    assert "INCONNU" in capsys.readouterr().err
+    erreurs = capsys.readouterr().err
+    assert "INCONNU" in erreurs and "SELFIE_AUCUN" in erreurs
     assert len([m for m in mesures if m.attendu == "AUCUN"]) == len(villes)
-    assert [m.ville for m in mesures if m.attendu == "KOUTOUBIA"] == ["Marrakech"]
+    assert [(m.type, m.ville) for m in mesures if m.attendu == "KOUTOUBIA"] == [
+        ("monument", "Marrakech"), ("selfie", "Marrakech")]
     assert all(a.url.params["seuil"] == "0" for a in appels)
 
     ecrire_csv(mesures, 0.6, tmp_path / "r" / "r.csv")
     lignes = (tmp_path / "r" / "r.csv").read_text(encoding="utf-8-sig").splitlines()
-    assert lignes[0] == "photo;attendu;ville;code_brut;score;temps_ms;predit;resultat"
+    assert lignes[0] == "photo;type;attendu;ville;code_brut;score;temps_ms;predit;resultat"
     assert len(lignes) == len(mesures) + 1
-    assert "Temps moyen" in resume(mesures, 0.6)
+    texte = resume(mesures, 0.6)
+    assert "1 monuments, 1 selfies, 6 sans monument" in texte
+    assert "Selfies reconnus" in texte
+
+
+def test_les_selfies_ont_leur_propre_taux():
+    selfie = Mesure("s.jpg", "selfie", "KOUTOUBIA", "Marrakech", "", 0.2, 100)
+    ligne = next(l for l in resume([mesure("KOUTOUBIA", "KOUTOUBIA", 0.9), selfie], 0.6).splitlines() if " *" in l)
+    assert ligne.split() == ["0.60", "*", "100", "%", "0", "%", "0", "%", "0", "%", "-"]

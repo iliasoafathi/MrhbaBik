@@ -30,7 +30,8 @@ def creer_app(vision=None, sentiment=None) -> FastAPI:
     async def cycle_de_vie(app: FastAPI):
         if vision is None or sentiment is None:
             LOG.info("Chargement des modèles (%s, %s)...", config.MODELE_VISION, config.MODELE_SENTIMENT)
-        app.state.vision = vision or ReconnaisseurMonuments.charger(config.MODELE_VISION, config.SEUIL_VISION)
+        app.state.vision = vision or ReconnaisseurMonuments.charger(
+            config.MODELE_VISION, config.SEUIL_VISION, config.CLASSES_NEGATIVES)
         app.state.sentiment = sentiment or AnalyseurSentiment.charger(config.MODELE_SENTIMENT)
         LOG.info("Modèles prêts (seuil vision %.2f)", app.state.vision.seuil)
         yield

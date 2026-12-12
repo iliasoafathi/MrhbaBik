@@ -2,6 +2,7 @@
 
 Photos (non commitées) :
     evaluation/photos/<CODE_MONUMENT>/*.jpg   ex. photos/KOUTOUBIA/photo1.jpg (codes : monuments.json)
+    evaluation/photos/SELFIE_<CODE>/*.jpg     selfies devant ce monument, qui doit être reconnu
     evaluation/photos/AUCUN/*.jpg             photos sans monument
 
 Lancement, service-ia démarré :
@@ -26,6 +27,7 @@ from PIL import Image, ImageOps
 
 DOSSIER = Path(__file__).resolve().parent
 AUCUN = "AUCUN"
+PREFIXE_SELFIE = "SELFIE_"
 EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 SEUILS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
 
@@ -33,9 +35,10 @@ SEUILS = [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
 @dataclass
 class Mesure:
     photo: str
+    type: str  # monument, selfie ou aucun
     attendu: str
     ville: str
-    code_brut: str  # meilleur monument sans seuil ; vide si la classe « ordinaire » l'emporte
+    code_brut: str  # meilleur monument sans seuil ; vide si une classe négative l'emporte
     score: float
     temps_ms: int
 
@@ -61,20 +64,21 @@ def pourcentage(valeur: float | None) -> str:
 
 
 def resume(mesures: list[Mesure], seuil: float) -> str:
-    avec = [m for m in mesures if m.attendu != AUCUN]
-    sans = [m for m in mesures if m.attendu == AUCUN]
+    avec, selfies, sans = ([m for m in mesures if m.type == t] for t in ("monument", "selfie", "aucun"))
     lignes = [
-        f"Mesures : {len(avec)} avec monument, {len(sans)} sans monument (une par photo AUCUN et par ville)",
+        f"Mesures : {len(avec)} monuments, {len(selfies)} selfies, {len(sans)} sans monument "
+        "(une par photo AUCUN et par ville)",
         f"Temps moyen : {sum(m.temps_ms for m in mesures) / len(mesures):.0f} ms (cible ENF-03 : < 2000 ms)",
         "",
-        "Seuil    Bonnes réponses  Non reconnus  Mauvais monument  Faux positifs (AUCUN)",
+        "Seuil    Bonnes réponses  Non reconnus  Mauvais monument  Selfies reconnus  Faux positifs (AUCUN)",
     ]
     for s in sorted({*SEUILS, seuil}):
         lignes.append(f"{s:<4.2f}{' *' if s == seuil else '  '}   {pourcentage(taux(avec, s, 'correct')):>15}"
                       f"  {pourcentage(taux(avec, s, 'non reconnu')):>12}"
                       f"  {pourcentage(taux(avec, s, 'mauvais monument')):>16}"
+                      f"  {pourcentage(taux(selfies, s, 'correct')):>16}"
                       f"  {pourcentage(taux(sans, s, 'faux positif')):>21}")
-    lignes.append("* seuil évalué")
+    lignes.append("* seuil évalué ; les trois premières colonnes portent sur les photos de monuments sans selfie")
     return "\n".join(lignes)
 
 
@@ -99,18 +103,21 @@ def preparer(photo: Path) -> bytes:
         return tampon.getvalue()
 
 
-def lister_photos(racine: Path, codes: set[str]) -> list[tuple[str, Path]]:
-    """Couples (code attendu, photo) ; un dossier inconnu est signalé et ignoré."""
+def lister_photos(racine: Path, codes: set[str]) -> list[tuple[str, str, Path]]:
+    """Triplets (type, code attendu, photo) ; un dossier inconnu est signalé et ignoré."""
     photos = []
     for dossier in sorted(d for d in racine.iterdir() if d.is_dir()) if racine.is_dir() else []:
-        if dossier.name != AUCUN and dossier.name not in codes:
+        attendu = dossier.name.removeprefix(PREFIXE_SELFIE)
+        selfie = attendu != dossier.name
+        if attendu not in codes and (selfie or attendu != AUCUN):
             print(f"Dossier ignoré, code inconnu : {dossier.name}", file=sys.stderr)
             continue
-        photos += [(dossier.name, p) for p in sorted(dossier.iterdir()) if p.suffix.lower() in EXTENSIONS]
+        genre = "selfie" if selfie else "aucun" if attendu == AUCUN else "monument"
+        photos += [(genre, attendu, p) for p in sorted(dossier.iterdir()) if p.suffix.lower() in EXTENSIONS]
     return photos
 
 
-def evaluer(client: httpx.Client, photos: list[tuple[str, Path]], monuments: list[dict]) -> list[Mesure]:
+def evaluer(client: httpx.Client, photos: list[tuple[str, str, Path]], monuments: list[dict]) -> list[Mesure]:
     par_ville: dict[str, list[dict]] = {}
     for m in monuments:
         par_ville.setdefault(m["ville"], []).append(m)
@@ -124,7 +131,7 @@ def evaluer(client: httpx.Client, photos: list[tuple[str, Path]], monuments: lis
 
     mesures = []
     chauffees = set()
-    for attendu, photo in photos:
+    for genre, attendu, photo in photos:
         try:
             octets = preparer(photo)
         except OSError:
@@ -137,8 +144,8 @@ def evaluer(client: httpx.Client, photos: list[tuple[str, Path]], monuments: lis
             debut = time.perf_counter()
             r = appeler(octets, ville)
             duree = time.perf_counter() - debut
-            mesures.append(Mesure(f"{photo.parent.name}/{photo.name}", attendu, ville, r["codeMonument"] or "",
-                                  r["scoreConfiance"], round(duree * 1000)))
+            mesures.append(Mesure(f"{photo.parent.name}/{photo.name}", genre, attendu, ville,
+                                  r["codeMonument"] or "", r["scoreConfiance"], round(duree * 1000)))
     return mesures
 
 
@@ -153,7 +160,7 @@ def main() -> int:
     monuments = json.loads((DOSSIER / "monuments.json").read_text(encoding="utf-8"))
     photos = lister_photos(options.photos, {m["code"] for m in monuments})
     if not photos:
-        print(f"Aucune photo dans {options.photos} (attendu : <CODE_MONUMENT>/*.jpg et {AUCUN}/*.jpg).",
+        print(f"Aucune photo dans {options.photos} (attendu : <CODE_MONUMENT>/, {PREFIXE_SELFIE}<CODE>/ et {AUCUN}/).",
               file=sys.stderr)
         return 1
     try:

@@ -1,11 +1,14 @@
 """Vrais modèles, à la demande : pytest -m modeles (télécharge environ 1,7 Go la première fois)."""
 
+import io
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from app.main import creer_app
 from tests.conftest import image_octets
@@ -37,15 +40,32 @@ def test_sentiments_multilingues(client_reel, texte, attendu):
     assert sentiment(client_reel, texte) == attendu
 
 
-def reconnaitre(client):
-    return client.post("/recognize", files={"image": ("unie.jpg", image_octets(taille=(1024, 768)), "image/jpeg")},
-                       data={"candidats": json.dumps(CANDIDATS)})
+def reconnaitre(client, image=None, candidats=CANDIDATS):
+    contenu = image_octets(taille=(1024, 768)) if image is None else en_jpeg(image)
+    return client.post("/recognize", files={"image": ("photo.jpg", contenu, "image/jpeg")},
+                       data={"candidats": json.dumps(candidats)})
 
 
-@pytest.mark.xfail(strict=True, reason="Limite connue : avec la seule classe « ordinary street or building », une image "
-                                        "hors sujet (unie, capture d'écran) peut être prise pour un monument")
-def test_une_image_unie_n_est_pas_un_monument(client_reel):
-    reponse = reconnaitre(client_reel)
+def en_jpeg(image) -> bytes:
+    tampon = io.BytesIO()
+    image.convert("RGB").save(tampon, "JPEG")
+    return tampon.getvalue()
+
+
+HORS_SUJET = {
+    "gris": Image.new("RGB", (1024, 768), (120, 120, 120)),
+    "blanc": Image.new("RGB", (1024, 768), (255, 255, 255)),
+    "noir": Image.new("RGB", (1024, 768)),
+    "bruit": Image.effect_noise((1024, 768), 80),
+}
+MARRAKECH = [m for m in json.loads((Path(__file__).parents[1] / "evaluation" / "monuments.json")
+                                   .read_text(encoding="utf-8")) if m["ville"] == "Marrakech"]
+
+
+@pytest.mark.parametrize("candidats", [CANDIDATS, MARRAKECH], ids=["2 candidats", "4 candidats"])
+@pytest.mark.parametrize("nom", HORS_SUJET)
+def test_une_image_hors_sujet_n_est_pas_un_monument(client_reel, nom, candidats):
+    reponse = reconnaitre(client_reel, HORS_SUJET[nom], candidats)
     assert reponse.status_code == 200
     assert reponse.json()["codeMonument"] is None
 

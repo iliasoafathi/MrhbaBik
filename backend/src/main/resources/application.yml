@@ -12,6 +12,9 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+    properties:
+      # Charge les collections paresseuses par lots (détail d'un voyage : jours, activités, lieux) sans N+1.
+      hibernate.default_batch_fetch_size: 32
   flyway:
     enabled: true
     locations: classpath:db/migration

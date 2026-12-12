@@ -255,6 +255,7 @@ Ces fonctions sont volontairement exclues du MVP ; elles constituent les perspec
 | Photos de référence pour les monuments mal reconnus (CLIP hybride) | Meilleure précision sur les monuments peu connus, sans changer de modèle |
 | Classifieur entraîné par transfer learning (MobileNet, EfficientNet) | Métriques comparables (précision, matrice de confusion) |
 | Fine-tuning du modèle de sentiments sur des avis touristiques et la darija | Meilleure analyse des avis locaux |
+| Annulation du partage d'un voyage (EF-19) : désactiver le lien public sans supprimer le voyage | Contrôle de la diffusion ; dans le MVP, le lien reste valide jusqu'à la suppression du voyage |
 | Paiement intégré et réservation par API partenaire | Réservation sans quitter l'application |
 | Notifications push (événements, rappels de voyage) | Engagement des utilisateurs |
 | Modération des avis par l'administrateur | Contrôle du contenu publié |

@@ -11,7 +11,9 @@ import { AuthService, messageErreur } from '../../../core/auth/auth.service';
 
 /** Page de retour après connexion : uniquement un chemin interne de l'application, sinon l'accueil. */
 export function cheminInterne(retour: string | null): string {
-  return retour && retour.startsWith('/') && !retour.startsWith('//') && !retour.includes('\\') ? retour : '/';
+  return retour && retour.startsWith('/') && !retour.startsWith('//') && !retour.includes('\\')
+    ? retour
+    : '/';
 }
 
 @Component({
@@ -33,6 +35,8 @@ export class Connexion {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  /** Page à rouvrir après connexion (ex. voyage à sauvegarder), transmise aussi à l'inscription. */
+  protected readonly retour = this.route.snapshot.queryParamMap.get('retour');
   protected readonly enCours = signal(false);
   protected readonly erreur = signal<string | null>(null);
   protected readonly motDePasseVisible = signal(false);
@@ -50,7 +54,7 @@ export class Connexion {
     this.enCours.set(true);
     this.erreur.set(null);
     this.auth.connexion(this.formulaire.getRawValue()).subscribe({
-      next: () => this.router.navigateByUrl(cheminInterne(this.route.snapshot.queryParamMap.get('retour'))),
+      next: () => this.router.navigateByUrl(cheminInterne(this.retour)),
       error: (e: unknown) => {
         this.erreur.set(messageErreur(e));
         this.enCours.set(false);

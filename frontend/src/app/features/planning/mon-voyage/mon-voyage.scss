@@ -1,0 +1,26 @@
+.mon-voyage {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.retour {
+  align-self: flex-start;
+}
+
+.squelette.haut {
+  min-height: 160px;
+}
+
+.actions-voyage {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-1);
+}
+
+.partage {
+  a {
+    color: var(--c-sarcelle);
+    word-break: break-all;
+  }
+}

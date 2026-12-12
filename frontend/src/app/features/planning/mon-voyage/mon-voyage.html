@@ -1,0 +1,61 @@
+<app-onglets-planning>
+  <div class="mon-voyage">
+    <a mat-button routerLink="/planifier/mes-voyages" class="retour">
+      <mat-icon>arrow_back</mat-icon>
+      Mes voyages
+    </a>
+
+    @if (chargement()) {
+      <div class="squelette haut" aria-hidden="true"></div>
+      <div class="squelette" aria-hidden="true"></div>
+    } @else if (erreur(); as message) {
+      <div class="bloc-erreur">
+        <p class="message erreur" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>{{ message }}
+        </p>
+        @if (!introuvable()) {
+          <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+        }
+      </div>
+    } @else if (voyage(); as v) {
+      <app-resultat [voyage]="v.programme" [modifiable]="false">
+        @if (nouveau()) {
+          <p class="message succes" role="status">
+            <mat-icon aria-hidden="true">check_circle</mat-icon>Voyage sauvegardé dans « Mes voyages
+            ».
+          </p>
+        }
+        <div class="actions-voyage">
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="actionEnCours()"
+            (click)="partager()"
+          >
+            <mat-icon>share</mat-icon>
+            {{ v.estPartage ? 'Copier le lien de partage' : 'Partager' }}
+          </button>
+          <button
+            mat-button
+            type="button"
+            class="supprimer"
+            [disabled]="actionEnCours()"
+            (click)="supprimer()"
+          >
+            <mat-icon>delete</mat-icon>
+            Supprimer
+          </button>
+        </div>
+        @if (lien(); as l) {
+          <p class="encart-conseil partage">
+            <mat-icon aria-hidden="true">link</mat-icon>
+            <span>
+              Lien public, en lecture seule :
+              <a [href]="l" target="_blank" rel="noopener">{{ l }}</a>
+            </span>
+          </p>
+        }
+      </app-resultat>
+    }
+  </div>
+</app-onglets-planning>

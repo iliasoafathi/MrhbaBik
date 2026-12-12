@@ -1,8 +1,13 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRouteSnapshot, RouterStateSnapshot, UrlTree, provideRouter } from '@angular/router';
-import { adminGuard, connecteGuard, visiteurGuard } from './auth.guards';
+import {
+  ActivatedRouteSnapshot,
+  RouterStateSnapshot,
+  UrlTree,
+  provideRouter,
+} from '@angular/router';
+import { adminGuard, connecteGuard, visiteurGuard, voyageurGuard } from './auth.guards';
 import { AuthService } from './auth.service';
 import { jetonFactice, profilFactice } from './jeton-test';
 import { ProfilDto } from './auth.models';
@@ -37,6 +42,23 @@ describe('guards', () => {
     it('renvoie un visiteur vers la connexion avec la page de retour', () => {
       preparer(null);
       expect(url(executer(connecteGuard))).toBe('/connexion?retour=%2Fprofil');
+    });
+  });
+
+  describe('voyageurGuard', () => {
+    it('laisse passer un voyageur connecté', () => {
+      preparer(profilFactice());
+      expect(executer(voyageurGuard)).toBe(true);
+    });
+
+    it('renvoie un visiteur vers la connexion avec la page de retour', () => {
+      preparer(null);
+      expect(url(executer(voyageurGuard))).toBe('/connexion?retour=%2Fprofil');
+    });
+
+    it("renvoie l'administrateur à l'accueil", () => {
+      preparer(profilFactice({ role: 'ADMIN' }));
+      expect(url(executer(voyageurGuard))).toBe('/');
     });
   });
 

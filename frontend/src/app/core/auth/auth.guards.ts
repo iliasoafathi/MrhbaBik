@@ -20,6 +20,16 @@ export const adminGuard: CanActivateFn = (_route, state) => {
   return auth.estAdmin() ? true : router.createUrlTree(['/']);
 };
 
+/** Réservé au voyageur connecté (ses voyages, ses favoris) ; un administrateur est renvoyé à l'accueil. */
+export const voyageurGuard: CanActivateFn = (_route, state) => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+  if (auth.token === null) {
+    return router.createUrlTree(['/connexion'], { queryParams: { retour: state.url } });
+  }
+  return auth.estAdmin() ? router.createUrlTree(['/']) : true;
+};
+
 /** Pages connexion / inscription : inutiles si déjà connecté. */
 export const visiteurGuard: CanActivateFn = () => {
   const auth = inject(AuthService);

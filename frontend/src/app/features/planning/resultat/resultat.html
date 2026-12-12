@@ -4,6 +4,7 @@
     <h1 class="titre-ecran">{{ v.titre }}</h1>
   </header>
   <p class="resume texte-secondaire">{{ resume() }}</p>
+  <ng-content />
 
   <!-- Budget (EF-16) -->
   <section class="carte budget" aria-labelledby="titre-budget">
@@ -11,11 +12,15 @@
     <div class="montants">
       <p>
         <span class="texte-secondaire">Budget global</span>
-        <strong class="grand">{{ v.budget.budgetGlobal | number: '1.0-0' }} {{ v.budget.devise }}</strong>
+        <strong class="grand"
+          >{{ v.budget.budgetGlobal | number: '1.0-0' }} {{ v.budget.devise }}</strong
+        >
       </p>
       <p>
         <span class="texte-secondaire">Par jour</span>
-        <strong class="grand">{{ v.budget.budgetJournalier | number: '1.0-0' }} {{ v.budget.devise }}</strong>
+        <strong class="grand"
+          >{{ v.budget.budgetJournalier | number: '1.0-0' }} {{ v.budget.devise }}</strong
+        >
       </p>
     </div>
     <div class="barre" aria-hidden="true">
@@ -28,13 +33,16 @@
         <li>
           <span [class]="'pastille ' + p.poste" aria-hidden="true"></span>
           <span>{{ postes[p.poste] }}</span>
-          <strong>{{ p.part * 100 | number: '1.0-0' }} % · {{ p.montant | number: '1.0-0' }} {{ v.budget.devise }}</strong>
+          <strong
+            >{{ p.part * 100 | number: '1.0-0' }} % · {{ p.montant | number: '1.0-0' }}
+            {{ v.budget.devise }}</strong
+          >
         </li>
       }
     </ul>
     <p class="texte-secondaire note">
-      Coûts estimés à partir de votre budget : la restauration est répartie entre les repas, les transports et
-      visites entre les visites.
+      Coûts estimés à partir de votre budget : la restauration est répartie entre les repas, les
+      transports et visites entre les visites.
     </p>
   </section>
 
@@ -45,12 +53,16 @@
       <article class="carte jour">
         <header class="entete-jour">
           <h3>{{ j.titre }}</h3>
-          <span class="texte-secondaire">≈ {{ j.coutJour | number: '1.0-0' }} {{ v.budget.devise }} hors hébergement</span>
+          <span class="texte-secondaire"
+            >≈ {{ j.coutJour | number: '1.0-0' }} {{ v.budget.devise }} hors hébergement</span
+          >
         </header>
         <ol class="creneaux">
           @for (a of j.activites; track a.ordre) {
             <li [class.libre]="a.libre">
-              <span class="icone-accent" aria-hidden="true"><mat-icon>{{ icone(a.creneau) }}</mat-icon></span>
+              <span class="icone-accent" aria-hidden="true"
+                ><mat-icon>{{ icone(a.creneau) }}</mat-icon></span
+              >
               <div class="activite">
                 <span class="creneau texte-secondaire">
                   {{ a.creneau }}
@@ -99,10 +111,12 @@
     </section>
   }
 
-  <div class="actions">
-    <button mat-stroked-button type="button" (click)="modifier.emit()">
-      <mat-icon>tune</mat-icon>
-      Modifier mes critères
-    </button>
-  </div>
+  @if (modifiable()) {
+    <div class="actions">
+      <button mat-stroked-button type="button" (click)="modifier.emit()">
+        <mat-icon>tune</mat-icon>
+        Modifier mes critères
+      </button>
+    </div>
+  }
 </article>

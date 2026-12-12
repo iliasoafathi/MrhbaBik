@@ -1,0 +1,55 @@
+app-carte {
+  display: block;
+}
+
+.carte-leaflet {
+  height: 60vh;
+  min-height: 320px;
+  border-radius: var(--rayon-m);
+  box-shadow: var(--ombre-1);
+  overflow: hidden;
+  // Sous les menus et dialogues Material
+  z-index: 0;
+
+  // Marqueurs vectoriels : couleurs de la charte (les propriétés CSS priment sur les attributs SVG)
+  .marqueur-lieu {
+    fill: var(--c-sarcelle);
+    fill-opacity: 0.9;
+    stroke: var(--c-blanc);
+    stroke-width: 2;
+  }
+
+  .marqueur-favori {
+    fill: var(--c-sable);
+    stroke: var(--c-foret);
+  }
+
+  .marqueur-position {
+    fill: var(--c-foret);
+    fill-opacity: 1;
+    stroke: var(--c-blanc);
+    stroke-width: 3;
+  }
+
+  .popup-lieu {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-family: inherit;
+    color: var(--texte);
+
+    span {
+      color: var(--texte-doux);
+    }
+  }
+
+  // Attribution OpenStreetMap toujours lisible
+  .leaflet-control-attribution {
+    font-size: 12px;
+    color: var(--texte);
+
+    a {
+      color: var(--c-sarcelle);
+    }
+  }
+}

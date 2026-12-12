@@ -45,6 +45,9 @@ public class SecurityConfig {
             // M2 Planning
             "/api/villes",
             "/api/voyages/partages/*", // EF-19 : lien de partage public, en lecture seule
+            // M3 Exploration (EF-20 à EF-23) ; les favoris (EF-24) restent réservés au Voyageur
+            "/api/lieux/proximite",
+            "/api/activites", "/api/activites/*",
     };
 
     /** Actions publiques en POST : calculs sans écriture en base. */

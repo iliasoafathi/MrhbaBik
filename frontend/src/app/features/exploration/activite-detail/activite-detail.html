@@ -1,0 +1,56 @@
+<section class="detail section">
+  <a mat-button routerLink="/explorer/activites" class="retour">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>Toutes les activités
+  </a>
+
+  @if (erreur(); as message) {
+    <div class="bloc-erreur">
+      <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+      <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+    </div>
+  } @else if (chargement()) {
+    <div class="squelette haut" aria-hidden="true"></div>
+  } @else if (activite(); as a) {
+    <article class="carte fiche">
+      <header class="entete">
+        <span class="icone-accent"><mat-icon aria-hidden="true">{{ iconeType(a.type) }}</mat-icon></span>
+        <div>
+          <h1 class="titre-ecran">{{ a.titre }}</h1>
+          <p class="texte-secondaire">{{ libelleType(a.type) }} · {{ a.ville }}</p>
+        </div>
+      </header>
+
+      @if (a.description) {
+        <p class="description">{{ a.description }}</p>
+      }
+
+      <dl class="infos">
+        <div>
+          <dt class="texte-secondaire">Prix indicatif</dt>
+          <dd class="prix">{{ a.prix | number: '1.0-0' }} {{ a.devise }}</dd>
+        </div>
+        <div>
+          <dt class="texte-secondaire">Proposée par</dt>
+          <dd>{{ a.partenaire }}</dd>
+        </div>
+      </dl>
+
+      <a
+        mat-flat-button
+        class="reserver"
+        [href]="a.lienReservation"
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        <mat-icon aria-hidden="true">open_in_new</mat-icon>Réserver
+        <span class="visuellement-cache">(chez {{ a.partenaire }}, nouvel onglet)</span>
+      </a>
+
+      <p class="encart-conseil">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        La réservation et le paiement se font sur le site de {{ a.partenaire }} : aucun paiement dans
+        l'application. Le prix affiché est indicatif et peut différer de celui du partenaire.
+      </p>
+    </article>
+  }
+</section>

@@ -1,0 +1,80 @@
+.activites {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.filtres {
+  display: grid;
+  gap: var(--espace-2);
+  grid-template-columns: 1fr;
+
+  @media (min-width: 600px) {
+    grid-template-columns: 2fr 1fr 1fr;
+  }
+}
+
+.puce .mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+.liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+
+  li {
+    display: flex;
+  }
+}
+
+.activite {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-2);
+  flex: 1;
+  color: var(--texte);
+  text-decoration: none;
+}
+
+.infos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.titre {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.prix {
+  font-weight: 600;
+  color: var(--c-sable-action);
+}
+
+.vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.icone-vide {
+  width: 48px;
+  height: 48px;
+  font-size: 48px;
+  color: var(--c-sable);
+}
+
+.plus {
+  align-self: center;
+}

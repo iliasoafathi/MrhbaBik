@@ -14,6 +14,7 @@ frontend/  backend/  service-ia/  docs/  docker-compose.yml
 
 ## Règles non négociables
 
+- Toujours répondre en français.
 - Le navigateur n'appelle que le back-end (`/api/...`), sauf les tuiles OpenStreetMap.
 - Back-end en couches `controller → service → repository`, DTO en entrée/sortie, jamais d'entité exposée.
 - Noms du domaine **en français, comme dans le diagramme de classes**.

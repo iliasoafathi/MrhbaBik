@@ -1,17 +1,54 @@
-<mat-toolbar color="primary" class="barre">
-  <a class="marque" routerLink="/">Mrhba Bik</a>
-  <span class="espace"></span>
-  @if (auth.estConnecte()) {
-    <a mat-button routerLink="/profil" routerLinkActive="actif">
-      {{ auth.utilisateur()?.prenom ?? 'Mon profil' }}
-    </a>
-    <button mat-button type="button" (click)="deconnexion()">Déconnexion</button>
-  } @else {
-    <a mat-button routerLink="/connexion" routerLinkActive="actif">Connexion</a>
-    <a mat-button routerLink="/inscription" routerLinkActive="actif">Inscription</a>
+<div class="coquille" [class.ordinateur]="ordinateur()">
+  @if (!ordinateur()) {
+    <header class="entete">
+      <a class="marque" routerLink="/">
+        <mat-icon aria-hidden="true">travel_explore</mat-icon>
+        Mrhba Bik
+      </a>
+    </header>
   }
-</mat-toolbar>
 
-<main class="contenu">
-  <router-outlet />
-</main>
+  <nav class="navigation" aria-label="Navigation principale">
+    @if (ordinateur()) {
+      <a class="marque" routerLink="/" aria-label="Mrhba Bik, accueil">
+        <mat-icon aria-hidden="true">travel_explore</mat-icon>
+      </a>
+    }
+
+    <ul>
+      @for (entree of entrees(); track entree.lien) {
+        <li>
+          <a
+            class="entree"
+            [class.principale]="entree.principale"
+            [routerLink]="entree.lien"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: entree.lien === '/' }"
+            ariaCurrentWhenActive="page"
+          >
+            <span class="indicateur"><mat-icon aria-hidden="true">{{ entree.icone }}</mat-icon></span>
+            <span class="libelle">{{ entree.libelle }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+
+    @if (ordinateur() && auth.estConnecte()) {
+      <button
+        mat-icon-button
+        class="deconnexion"
+        type="button"
+        aria-label="Déconnexion"
+        matTooltip="Déconnexion"
+        matTooltipPosition="right"
+        (click)="deconnexion()"
+      >
+        <mat-icon>logout</mat-icon>
+      </button>
+    }
+  </nav>
+
+  <main class="contenu">
+    <router-outlet />
+  </main>
+</div>

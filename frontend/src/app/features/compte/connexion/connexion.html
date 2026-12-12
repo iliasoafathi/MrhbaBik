@@ -1,41 +1,63 @@
-<mat-card class="carte-formulaire">
-  @if (enCours()) {
-    <mat-progress-bar mode="indeterminate" />
-  }
-  <mat-card-header>
-    <mat-card-title>Connexion</mat-card-title>
-  </mat-card-header>
+<section class="ecran-compte">
+  <header class="entete-compte">
+    <span class="pastille" aria-hidden="true"><mat-icon>travel_explore</mat-icon></span>
+    <h1 class="titre-ecran">Bon retour</h1>
+    <p class="texte-secondaire">Connectez-vous pour retrouver vos itinéraires et vos avis.</p>
+  </header>
 
-  <mat-card-content>
-    <form [formGroup]="formulaire" (ngSubmit)="valider()" novalidate>
-      <mat-form-field appearance="outline">
-        <mat-label>Email</mat-label>
-        <input matInput type="email" formControlName="email" autocomplete="email" />
-        @if (formulaire.controls.email.hasError('required')) {
-          <mat-error>L'email est obligatoire.</mat-error>
-        } @else if (formulaire.controls.email.hasError('email')) {
-          <mat-error>Email invalide.</mat-error>
+  <mat-card appearance="raised">
+    @if (enCours()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+    <mat-card-content>
+      <form class="formulaire" [formGroup]="formulaire" (ngSubmit)="valider()" novalidate>
+        <mat-form-field appearance="outline">
+          <mat-label>Email</mat-label>
+          <mat-icon matPrefix aria-hidden="true">mail</mat-icon>
+          <input matInput type="email" formControlName="email" autocomplete="email" />
+          @if (formulaire.controls.email.hasError('required')) {
+            <mat-error>L'email est obligatoire.</mat-error>
+          } @else if (formulaire.controls.email.hasError('email')) {
+            <mat-error>Email invalide.</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Mot de passe</mat-label>
+          <mat-icon matPrefix aria-hidden="true">lock</mat-icon>
+          <input
+            matInput
+            [type]="motDePasseVisible() ? 'text' : 'password'"
+            formControlName="motDePasse"
+            autocomplete="current-password"
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            [attr.aria-label]="motDePasseVisible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+            (click)="motDePasseVisible.set(!motDePasseVisible())"
+          >
+            <mat-icon>{{ motDePasseVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
+          </button>
+          @if (formulaire.controls.motDePasse.hasError('required')) {
+            <mat-error>Le mot de passe est obligatoire.</mat-error>
+          }
+        </mat-form-field>
+
+        @if (erreur(); as message) {
+          <p class="message erreur" role="alert">
+            <mat-icon aria-hidden="true">error</mat-icon>{{ message }}
+          </p>
         }
-      </mat-form-field>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Mot de passe</mat-label>
-        <input matInput type="password" formControlName="motDePasse" autocomplete="current-password" />
-        @if (formulaire.controls.motDePasse.hasError('required')) {
-          <mat-error>Le mot de passe est obligatoire.</mat-error>
-        }
-      </mat-form-field>
+        <button mat-flat-button type="submit" [disabled]="enCours()">Se connecter</button>
+      </form>
+    </mat-card-content>
+  </mat-card>
 
-      @if (erreur(); as message) {
-        <p class="message-erreur" role="alert">{{ message }}</p>
-      }
-
-      <button mat-flat-button type="submit" [disabled]="enCours()">Se connecter</button>
-    </form>
-  </mat-card-content>
-
-  <mat-card-actions>
-    <span>Pas encore de compte ?</span>
+  <p class="lien-bas">
+    Pas encore de compte ?
     <a mat-button routerLink="/inscription">Créer un compte</a>
-  </mat-card-actions>
-</mat-card>
+  </p>
+</section>

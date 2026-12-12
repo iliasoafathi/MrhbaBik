@@ -1,61 +1,193 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// Thème global : charte du skill design-ui.
+// Polices (Plus Jakarta Sans, Material Symbols Rounded) hébergées dans le projet : voir angular.json.
 @use '@angular/material' as mat;
+@use './styles/theme-colors' as couleurs;
+@use './styles/tokens';
+
+:root {
+  @include tokens.jetons;
+}
 
 html {
   height: 100%;
+  color-scheme: light; // thème clair uniquement pour le MVP
+
   @include mat.theme(
     (
       color: (
-        primary: mat.$cyan-palette,
-        tertiary: mat.$orange-palette,
+        primary: couleurs.$primary-palette,
+        tertiary: couleurs.$tertiary-palette,
+        theme-type: light,
       ),
-      typography: Roboto,
+      typography: (
+        plain-family: 'Plus Jakarta Sans',
+        brand-family: 'Plus Jakarta Sans',
+        bold-weight: 700,
+        medium-weight: 600,
+        regular-weight: 400,
+      ),
       density: 0,
+    )
+  );
+
+  // Rôles M3 recalés sur les valeurs exactes de la charte.
+  @include mat.theme-overrides(
+    (
+      primary: var(--c-sable-action),
+      on-primary: var(--c-blanc),
+      tertiary: var(--c-sarcelle),
+      on-tertiary: var(--c-blanc),
+      on-surface: var(--c-foret),
+      on-surface-variant: var(--texte-doux),
+      surface: var(--c-menthe),
+      background: var(--c-menthe),
+      surface-container-lowest: var(--c-blanc),
+      surface-container-low: var(--c-blanc),
+      surface-container: var(--c-blanc),
+      outline-variant: var(--bordure),
+    )
+  );
+
+  @include mat.card-overrides(
+    (
+      elevated-container-color: var(--surface),
+      elevated-container-shape: var(--rayon-m),
+      outlined-container-shape: var(--rayon-m),
+      outlined-outline-color: var(--bordure),
+    )
+  );
+
+  @include mat.button-overrides(
+    (
+      filled-container-shape: var(--rayon-pilule),
+      filled-container-height: 48px,
+      outlined-container-shape: var(--rayon-pilule),
+      outlined-container-height: 48px,
+      outlined-outline-color: var(--c-sarcelle),
+      outlined-label-text-color: var(--c-sarcelle),
+      text-label-text-color: var(--c-sarcelle),
+      text-container-shape: var(--rayon-pilule),
+      text-container-height: 48px,
+    )
+  );
+
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--rayon-s),
+      outlined-focus-outline-color: var(--c-sarcelle),
+      outlined-focus-label-text-color: var(--c-sarcelle),
     )
   );
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
-  color: var(--mat-sys-on-surface);
-  font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
   margin: 0;
   height: 100%;
+  background-color: var(--fond);
+  color: var(--texte);
+  font: var(--mat-sys-body-large);
+  -webkit-font-smoothing: antialiased;
 }
-/* You can add global styles to this file, and also import other style files */
 
-// Formulaires de compte (connexion, inscription, profil) : mobile d'abord.
-.carte-formulaire {
-  max-width: 32rem;
-  margin: 1rem auto;
+h1,
+h2,
+h3 {
+  color: var(--texte);
+  margin: 0;
+}
 
-  form {
-    display: flex;
-    flex-direction: column;
-    gap: 0.25rem;
+// Échelle typographique de la charte
+.titre-ecran {
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+}
+
+.titre-section {
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+}
+
+.texte-secondaire {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--texte-doux);
+}
+
+// Focus visible : anneau sarcelle 2 px, décalage 2 px
+:focus-visible {
+  outline: 2px solid var(--c-sarcelle);
+  outline-offset: 2px;
+}
+
+// Champs outline sur fond blanc
+.mat-mdc-form-field.mat-form-field-appearance-outline .mat-mdc-text-field-wrapper {
+  background-color: var(--surface);
+  border-radius: var(--rayon-s);
+}
+
+// Cartes de la charte (hors mat-card)
+.carte {
+  background: var(--surface);
+  border-radius: var(--rayon-m);
+  box-shadow: var(--ombre-1);
+  padding: var(--espace-3);
+}
+
+// Écrans de compte (connexion, inscription, profil) : mobile d'abord.
+.ecran-compte {
+  max-width: 480px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+
+  &.large {
+    max-width: 640px;
   }
+}
+
+.entete-compte {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--espace-1);
+  padding-top: var(--espace-2);
+
+  .pastille {
+    width: 64px;
+    height: 64px;
+    border-radius: var(--rayon-l);
+    background: var(--degrade-hero);
+    color: var(--c-foret); // icône forêt sur sable, jamais de blanc
+    display: grid;
+    place-items: center;
+    box-shadow: var(--ombre-2);
+    margin-bottom: var(--espace-1);
+
+    .mat-icon {
+      width: 32px;
+      height: 32px;
+      font-size: 32px;
+    }
+  }
+}
+
+.formulaire {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
 
   .ligne {
     display: flex;
     flex-direction: column;
+    gap: var(--espace-1);
 
     @media (min-width: 600px) {
       flex-direction: row;
-      gap: 1rem;
+      gap: var(--espace-2);
 
       > * {
         flex: 1;
@@ -63,19 +195,63 @@ body {
     }
   }
 
-  mat-card-actions {
-    flex-wrap: wrap;
-    gap: 0.25rem;
-    padding-inline: 1rem;
+  .mat-icon[matPrefix] {
+    color: var(--c-sable);
+    padding-inline: var(--espace-2) var(--espace-1);
+  }
+
+  button[type='submit'] {
+    width: 100%;
+    margin-top: var(--espace-1);
   }
 }
 
-.message-erreur {
-  color: var(--mat-sys-error);
-  margin: 0 0 0.75rem;
+.lien-bas {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--espace-1);
+  margin: 0;
+  color: var(--texte-doux);
 }
 
-.message-succes {
-  color: var(--mat-sys-primary);
-  margin: 0 0 0.75rem;
+// Messages : jamais la couleur seule, toujours une icône
+.message {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-1);
+  padding: var(--espace-1) var(--espace-2);
+  border-radius: var(--rayon-s);
+  margin: 0 0 var(--espace-1);
+
+  &.erreur {
+    background: var(--etat-negatif-fond);
+    color: var(--etat-negatif-texte);
+  }
+
+  &.succes {
+    background: var(--etat-positif-fond);
+    color: var(--etat-positif-texte);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+// Texte réservé aux lecteurs d'écran
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

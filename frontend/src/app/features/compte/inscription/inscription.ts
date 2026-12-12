@@ -3,6 +3,7 @@ import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } 
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
@@ -18,6 +19,7 @@ import { AuthService, messageErreur } from '../../../core/auth/auth.service';
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
+    MatIconModule,
     MatSelectModule,
     MatButtonModule,
     MatProgressBarModule,
@@ -31,6 +33,7 @@ export class Inscription {
   protected readonly devises = DEVISES;
   protected readonly enCours = signal(false);
   protected readonly erreur = signal<string | null>(null);
+  protected readonly motDePasseVisible = signal(false);
 
   protected readonly formulaire = inject(NonNullableFormBuilder).group({
     nom: ['', [Validators.required, Validators.maxLength(100)]],

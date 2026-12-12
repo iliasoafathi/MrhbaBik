@@ -116,3 +116,34 @@ export const POSTES: Record<PosteDepense, string> = {
   RESTAURATION: 'Restauration',
   TRANSPORT_VISITES: 'Transports et visites',
 };
+
+/** Voyage sauvegardé (EF-18, EF-19) : tout le programme en une réponse (consultation hors-ligne). */
+export interface VoyageSauvegardeDto {
+  id: number;
+  dateCreation: string;
+  estPartage: boolean;
+  lienPartage: string | null;
+  programme: VoyageGenereDto;
+}
+
+/** Ligne de la liste « Mes voyages ». */
+export interface VoyageResumeDto {
+  id: number;
+  titre: string;
+  dureeJours: number;
+  destinationPrincipale: VilleDto;
+  budgetGlobal: number;
+  devise: Devise;
+  dateCreation: string;
+  estPartage: boolean;
+}
+
+export interface PartageDto {
+  lienPartage: string;
+}
+
+/** Page Spring Data sérialisée (mode VIA_DTO). */
+export interface Page<T> {
+  content: T[];
+  page: { size: number; number: number; totalElements: number; totalPages: number };
+}

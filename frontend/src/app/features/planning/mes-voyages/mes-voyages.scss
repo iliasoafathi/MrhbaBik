@@ -1,0 +1,78 @@
+.mes-voyages {
+  max-width: 840px;
+  margin: 0 auto;
+}
+
+.liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.voyage {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  color: var(--texte);
+  text-decoration: none;
+}
+
+.infos {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.titre {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  padding: 4px var(--espace-1);
+  border-radius: var(--rayon-pilule);
+  background: var(--c-creme);
+  color: var(--texte);
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+
+  .mat-icon {
+    width: 16px;
+    height: 16px;
+    font-size: 16px;
+  }
+}
+
+.vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.icone-vide {
+  width: 48px;
+  height: 48px;
+  font-size: 48px;
+  color: var(--c-sable);
+}
+
+.plus {
+  align-self: center;
+}

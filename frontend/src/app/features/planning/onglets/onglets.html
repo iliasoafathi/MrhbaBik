@@ -1,0 +1,32 @@
+@if (voyageur()) {
+  <nav
+    mat-tab-nav-bar
+    class="onglets"
+    [tabPanel]="panneau"
+    mat-stretch-tabs="false"
+    aria-label="Planning"
+  >
+    <a
+      mat-tab-link
+      routerLink="/planifier"
+      routerLinkActive
+      #nouveau="routerLinkActive"
+      [routerLinkActiveOptions]="{ exact: true }"
+      [active]="nouveau.isActive"
+    >
+      Nouveau voyage
+    </a>
+    <a
+      mat-tab-link
+      routerLink="/planifier/mes-voyages"
+      routerLinkActive
+      #mes="routerLinkActive"
+      [active]="mes.isActive"
+    >
+      Mes voyages
+    </a>
+  </nav>
+}
+<mat-tab-nav-panel #panneau>
+  <ng-content />
+</mat-tab-nav-panel>

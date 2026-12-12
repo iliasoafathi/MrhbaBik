@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 @Service
 public class ServiceBudget {
 
+    /** Répartit les coûts entre les activités (génération), puis résume le budget. */
     public BudgetDto calculer(Voyage voyage) {
         Map<PosteDepense, Double> repartition = voyage.calculerRepartition();
         List<ActiviteProgrammee> activites = voyage.getJours().stream().flatMap(j -> j.getActivites().stream()).toList();
@@ -29,6 +30,12 @@ public class ServiceBudget {
         activites.forEach(a -> a.setCoutEstime(arrondir(
                 estRepas(a) ? coutRepas : a.getLieu() != null ? coutVisite : 0)));
 
+        return resumer(voyage);
+    }
+
+    /** Budget d'un voyage dont les coûts sont déjà répartis (voyage sauvegardé) : ne modifie rien. */
+    public BudgetDto resumer(Voyage voyage) {
+        Map<PosteDepense, Double> repartition = voyage.calculerRepartition();
         List<PosteBudgetDto> postes = Arrays.stream(PosteDepense.values())
                 .map(p -> new PosteBudgetDto(p, p.getPart(), arrondir(repartition.get(p))))
                 .toList();

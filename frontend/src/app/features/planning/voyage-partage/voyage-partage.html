@@ -1,0 +1,20 @@
+@if (chargement()) {
+  <div class="squelette" aria-hidden="true"></div>
+} @else if (erreur(); as message) {
+  <div class="bloc-erreur">
+    <p class="message erreur" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>{{ message }}
+    </p>
+    <a mat-stroked-button routerLink="/planifier">Planifier mon propre voyage</a>
+  </div>
+} @else if (voyage(); as v) {
+  <app-resultat [voyage]="v" [modifiable]="false">
+    <p class="encart-conseil">
+      <mat-icon aria-hidden="true">visibility</mat-icon>
+      <span
+        >Voyage partagé avec vous, en lecture seule.
+        <a routerLink="/planifier">Planifier le vôtre</a></span
+      >
+    </p>
+  </app-resultat>
+}

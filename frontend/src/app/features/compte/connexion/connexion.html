@@ -35,7 +35,9 @@
             mat-icon-button
             matSuffix
             type="button"
-            [attr.aria-label]="motDePasseVisible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+            [attr.aria-label]="
+              motDePasseVisible() ? 'Masquer le mot de passe' : 'Afficher le mot de passe'
+            "
             (click)="motDePasseVisible.set(!motDePasseVisible())"
           >
             <mat-icon>{{ motDePasseVisible() ? 'visibility_off' : 'visibility' }}</mat-icon>
@@ -58,6 +60,6 @@
 
   <p class="lien-bas">
     Pas encore de compte ?
-    <a mat-button routerLink="/inscription">Créer un compte</a>
+    <a mat-button routerLink="/inscription" [queryParams]="{ retour }">Créer un compte</a>
   </p>
 </section>

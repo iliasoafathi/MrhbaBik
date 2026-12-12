@@ -104,3 +104,14 @@
   gap: var(--espace-1);
   flex-wrap: wrap;
 }
+
+.sauvegarde {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-1);
+
+  p {
+    margin: 0;
+  }
+}

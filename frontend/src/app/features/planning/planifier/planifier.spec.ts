@@ -1,6 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Planifier, dureeMinimale, resumeDuree } from './planifier';
 
 describe('dureeMinimale et resumeDuree', () => {
@@ -22,7 +23,7 @@ describe('Planifier', () => {
   function creer() {
     TestBed.configureTestingModule({
       imports: [Planifier],
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
     });
     localStorage.clear();
     const fixture = TestBed.createComponent(Planifier);

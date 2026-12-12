@@ -1,7 +1,12 @@
 import { BreakpointObserver } from '@angular/cdk/layout';
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
-import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -9,6 +14,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { MatStepperModule } from '@angular/material/stepper';
+import { ActivatedRoute, Router } from '@angular/router';
 import { map } from 'rxjs';
 import { SEUIL_ORDINATEUR } from '../../../core/mise-en-page';
 import { DEVISES, Devise } from '../../../core/auth/auth.models';
@@ -26,6 +32,8 @@ import {
 } from '../planning.models';
 import { PlanningService } from '../planning.service';
 import { Resultat } from '../resultat/resultat';
+import { OngletsPlanning } from '../onglets/onglets';
+import { memoriserBrouillon, reprendreBrouillon } from '../brouillon-voyage';
 
 export const DUREE_MIN = 1;
 export const DUREE_MAX = 14;
@@ -44,7 +52,11 @@ export function resumeDuree(jours: number): string {
   return `${jours} jours, ${nuits} nuit${nuits > 1 ? 's' : ''}`;
 }
 
-/** Parcours en 3 étapes (EF-12 à EF-14), puis affichage du programme généré (EF-15 à EF-17). */
+/**
+ * Parcours en 3 étapes (EF-12 à EF-14), affichage du programme généré (EF-15 à EF-17) et sauvegarde (EF-18).
+ * Un visiteur qui sauvegarde passe par la connexion : le voyage est gardé en sessionStorage, puis repris ici
+ * et sauvegardé automatiquement au retour.
+ */
 @Component({
   selector: 'app-planifier',
   imports: [
@@ -57,13 +69,16 @@ export function resumeDuree(jours: number): string {
     MatIconModule,
     MatProgressBarModule,
     Resultat,
+    OngletsPlanning,
   ],
   templateUrl: './planifier.html',
   styleUrl: './planifier.scss',
 })
 export class Planifier implements OnInit {
   private readonly planning = inject(PlanningService);
-  private readonly auth = inject(AuthService);
+  protected readonly auth = inject(AuthService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
   private readonly fb = inject(NonNullableFormBuilder);
 
   protected readonly thematiques = THEMATIQUES;
@@ -85,31 +100,53 @@ export class Planifier implements OnInit {
   protected readonly generation = signal(false);
   protected readonly erreur = signal<string | null>(null);
   protected readonly voyage = signal<VoyageGenereDto | null>(null);
+  /** Critères du voyage affiché : la sauvegarde les renvoie au serveur, qui régénère le voyage. */
+  private readonly criteresVoyage = signal<CriteresVoyageRequest | null>(null);
+  protected readonly sauvegardeEnCours = signal(false);
+  protected readonly erreurSauvegarde = signal<string | null>(null);
+  /** L'administrateur ne planifie pas de voyage pour lui-même. */
+  protected readonly peutSauvegarder = computed(() => !this.auth.estAdmin());
 
   protected readonly destination = this.fb.group({
     destinationPrincipaleId: new FormControl<number | null>(null, Validators.required),
     etapeIds: this.fb.control<number[]>([]),
   });
   protected readonly duree = this.fb.group({
-    dureeJours: this.fb.control(3, [Validators.required, Validators.min(DUREE_MIN), Validators.max(DUREE_MAX)]),
+    dureeJours: this.fb.control(3, [
+      Validators.required,
+      Validators.min(DUREE_MIN),
+      Validators.max(DUREE_MAX),
+    ]),
   });
   protected readonly style = this.fb.group({
-    devise: this.fb.control<Devise>(this.auth.utilisateur()?.devisePreferee ?? 'MAD', Validators.required),
+    devise: this.fb.control<Devise>(
+      this.auth.utilisateur()?.devisePreferee ?? 'MAD',
+      Validators.required,
+    ),
     standing: this.fb.control<Standing>('STANDARD', Validators.required),
     compagnons: this.fb.control<TypeCompagnon>('COUPLE', Validators.required),
     thematiques: this.fb.control<Thematique[]>([], Validators.required),
     budgetGlobal: new FormControl<number | null>(null, [Validators.required, Validators.min(1)]),
   });
 
-  private readonly etapes = toSignal(this.destination.controls.etapeIds.valueChanges, { initialValue: [] });
-  private readonly principale = toSignal(this.destination.controls.destinationPrincipaleId.valueChanges, {
-    initialValue: null,
+  private readonly etapes = toSignal(this.destination.controls.etapeIds.valueChanges, {
+    initialValue: [],
   });
-  protected readonly jours = toSignal(this.duree.controls.dureeJours.valueChanges, { initialValue: 3 });
+  private readonly principale = toSignal(
+    this.destination.controls.destinationPrincipaleId.valueChanges,
+    {
+      initialValue: null,
+    },
+  );
+  protected readonly jours = toSignal(this.duree.controls.dureeJours.valueChanges, {
+    initialValue: 3,
+  });
   protected readonly dureeMin = computed(() => dureeMinimale(this.etapes().length));
   protected readonly resumeDuree = computed(() => resumeDuree(this.jours()));
   /** Villes proposables comme étapes : toutes sauf la destination principale. */
-  protected readonly villesEtapes = computed(() => this.villes().filter((v) => v.id !== this.principale()));
+  protected readonly villesEtapes = computed(() =>
+    this.villes().filter((v) => v.id !== this.principale()),
+  );
   protected readonly nomsEtapes = computed(() =>
     this.etapes().map((id) => this.villes().find((v) => v.id === id)?.nom ?? ''),
   );
@@ -133,6 +170,40 @@ export class Planifier implements OnInit {
 
   ngOnInit(): void {
     this.chargerVilles();
+    this.reprendre();
+  }
+
+  /** Retour de la connexion : réaffiche le voyage généré et termine la sauvegarde demandée. */
+  private reprendre(): void {
+    const brouillon = reprendreBrouillon();
+    if (!brouillon) {
+      return;
+    }
+    this.restaurerCriteres(brouillon.criteres);
+    this.criteresVoyage.set(brouillon.criteres);
+    this.voyage.set(brouillon.voyage);
+    if (
+      this.route.snapshot.queryParamMap.has('sauvegarder') &&
+      this.auth.token !== null &&
+      this.peutSauvegarder()
+    ) {
+      this.enregistrer(brouillon.criteres);
+    }
+  }
+
+  private restaurerCriteres(c: CriteresVoyageRequest): void {
+    this.destination.setValue({
+      destinationPrincipaleId: c.destinationPrincipaleId,
+      etapeIds: c.etapeIds,
+    });
+    this.duree.setValue({ dureeJours: c.dureeJours });
+    this.style.setValue({
+      devise: c.devise,
+      standing: c.standing,
+      compagnons: c.compagnons,
+      thematiques: c.thematiques,
+      budgetGlobal: c.budgetGlobal,
+    });
   }
 
   protected chargerVilles(): void {
@@ -203,12 +274,45 @@ export class Planifier implements OnInit {
     this.planning.generer(criteres).subscribe({
       next: (v) => {
         this.voyage.set(v);
+        this.criteresVoyage.set(criteres);
+        this.erreurSauvegarde.set(null);
         this.generation.set(false);
         window.scrollTo({ top: 0 });
       },
       error: (e: unknown) => {
         this.erreur.set(messageErreur(e, "Impossible de générer l'itinéraire."));
         this.generation.set(false);
+      },
+    });
+  }
+
+  /** EF-18 : authentification requise ; un visiteur est envoyé à la connexion sans perdre son voyage. */
+  protected sauvegarder(): void {
+    const criteres = this.criteresVoyage();
+    const voyage = this.voyage();
+    if (!criteres || !voyage) {
+      return;
+    }
+    if (this.auth.token === null) {
+      memoriserBrouillon({ criteres, voyage });
+      this.router.navigate(['/connexion'], { queryParams: { retour: '/planifier?sauvegarder=1' } });
+      return;
+    }
+    this.enregistrer(criteres);
+  }
+
+  /** Affiche ensuite la version renvoyée par l'API, qui fait foi si les données ont changé entre-temps. */
+  private enregistrer(criteres: CriteresVoyageRequest): void {
+    this.sauvegardeEnCours.set(true);
+    this.erreurSauvegarde.set(null);
+    this.planning.sauvegarder(criteres).subscribe({
+      next: (v) =>
+        this.router.navigate(['/planifier/mes-voyages', v.id], {
+          state: { voyage: v, nouveau: true },
+        }),
+      error: (e: unknown) => {
+        this.erreurSauvegarde.set(messageErreur(e, 'Impossible de sauvegarder le voyage.'));
+        this.sauvegardeEnCours.set(false);
       },
     });
   }

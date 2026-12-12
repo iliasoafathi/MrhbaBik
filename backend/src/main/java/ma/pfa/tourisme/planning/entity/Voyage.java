@@ -27,6 +27,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.UUID;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -114,6 +115,18 @@ public class Voyage {
             repartition.put(poste, budgetGlobal * poste.getPart());
         }
         return repartition;
+    }
+
+    /**
+     * Partage en lecture seule (EF-19) : crée le lien public au premier appel, le même lien ensuite.
+     * Le lien est un UUID aléatoire, donc impossible à deviner.
+     */
+    public String partager() {
+        if (lienPartage == null) {
+            lienPartage = UUID.randomUUID().toString();
+        }
+        estPartage = Boolean.TRUE;
+        return lienPartage;
     }
 
     public void ajouterJour(JourItineraire jour) {

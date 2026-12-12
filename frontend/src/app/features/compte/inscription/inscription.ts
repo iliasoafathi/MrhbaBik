@@ -1,5 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
-import { FormControl, NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -7,9 +12,10 @@ import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { DEVISES, Devise } from '../../../core/auth/auth.models';
 import { AuthService, messageErreur } from '../../../core/auth/auth.service';
+import { cheminInterne } from '../connexion/connexion';
 
 @Component({
   selector: 'app-inscription',
@@ -29,6 +35,9 @@ import { AuthService, messageErreur } from '../../../core/auth/auth.service';
 export class Inscription {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+
+  /** Page à rouvrir après l'inscription (ex. voyage à sauvegarder). */
+  protected readonly retour = inject(ActivatedRoute).snapshot.queryParamMap.get('retour');
 
   protected readonly devises = DEVISES;
   protected readonly enCours = signal(false);
@@ -53,7 +62,7 @@ export class Inscription {
     this.erreur.set(null);
     const valeurs = this.formulaire.getRawValue();
     this.auth.inscription({ ...valeurs, langue: valeurs.langue || null }).subscribe({
-      next: () => this.router.navigateByUrl('/'),
+      next: () => this.router.navigateByUrl(cheminInterne(this.retour)),
       error: (e: unknown) => {
         this.erreur.set(messageErreur(e));
         this.enCours.set(false);

@@ -1,0 +1,65 @@
+<app-onglets-planning>
+  <section class="mes-voyages section">
+    <header class="entete-section">
+      <h1 class="titre-ecran">Mes voyages</h1>
+    </header>
+
+    @if (erreur(); as message) {
+      <div class="bloc-erreur">
+        <p class="message erreur" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>{{ message }}
+        </p>
+        <button mat-stroked-button type="button" (click)="charger(0)">Réessayer</button>
+      </div>
+    } @else if (chargement() && voyages().length === 0) {
+      <div class="liste" aria-hidden="true">
+        <div class="squelette"></div>
+        <div class="squelette"></div>
+        <div class="squelette"></div>
+      </div>
+    } @else if (voyages().length === 0) {
+      <div class="vide carte">
+        <mat-icon class="icone-vide" aria-hidden="true">luggage</mat-icon>
+        <p>Vous n'avez encore sauvegardé aucun voyage.</p>
+        <a mat-flat-button routerLink="/planifier">Planifier un voyage</a>
+      </div>
+    } @else {
+      <ul class="liste">
+        @for (v of voyages(); track v.id) {
+          <li>
+            <a
+              class="voyage carte carte-interactive"
+              [routerLink]="['/planifier/mes-voyages', v.id]"
+            >
+              <span class="icone-accent"><mat-icon aria-hidden="true">route</mat-icon></span>
+              <span class="infos">
+                <strong class="titre">{{ v.titre }}</strong>
+                <span class="texte-secondaire">
+                  {{ v.destinationPrincipale.nom }} · {{ resumeDuree(v.dureeJours) }} ·
+                  {{ v.budgetGlobal | number: '1.0-0' }} {{ v.devise }}
+                </span>
+                <span class="texte-secondaire"
+                  >Créé le {{ v.dateCreation | date: 'longDate' }}</span
+                >
+              </span>
+              @if (v.estPartage) {
+                <span class="badge"><mat-icon aria-hidden="true">link</mat-icon>Partagé</span>
+              }
+            </a>
+          </li>
+        }
+      </ul>
+      @if (encorePlus()) {
+        <button
+          mat-stroked-button
+          type="button"
+          class="plus"
+          [disabled]="chargement()"
+          (click)="suivante()"
+        >
+          Afficher plus
+        </button>
+      }
+    }
+  </section>
+</app-onglets-planning>

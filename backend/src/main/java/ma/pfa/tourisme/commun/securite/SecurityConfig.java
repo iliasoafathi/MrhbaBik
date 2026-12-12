@@ -44,6 +44,7 @@ public class SecurityConfig {
             "/api/evenements", "/api/evenements/*",
             // M2 Planning
             "/api/villes",
+            "/api/voyages/partages/*", // EF-19 : lien de partage public, en lecture seule
     };
 
     /** Actions publiques en POST : calculs sans écriture en base. */

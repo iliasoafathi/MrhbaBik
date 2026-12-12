@@ -6,12 +6,15 @@ import { COMPAGNONS, POSTES, STANDINGS, THEMATIQUES, VoyageGenereDto } from '../
 
 const ICONES_CRENEAU: Record<string, string> = {
   Matin: 'wb_sunny',
-  'Déjeuner': 'restaurant',
+  Déjeuner: 'restaurant',
   'Après-midi': 'wb_twilight',
   Soir: 'dark_mode',
 };
 
-/** Programme généré : budget (EF-16), jours (EF-15) et plats de la région (EF-17). */
+/**
+ * Programme d'un voyage : budget (EF-16), jours (EF-15) et plats de la région (EF-17). Les actions propres à
+ * l'écran (sauvegarder, partager, supprimer) sont projetées sous le résumé.
+ */
 @Component({
   selector: 'app-resultat',
   imports: [DecimalPipe, MatButtonModule, MatIconModule],
@@ -20,6 +23,8 @@ const ICONES_CRENEAU: Record<string, string> = {
 })
 export class Resultat {
   readonly voyage = input.required<VoyageGenereDto>();
+  /** Faux pour un voyage sauvegardé ou partagé : pas de retour aux critères. */
+  readonly modifiable = input(true);
   readonly modifier = output<void>();
 
   protected readonly postes = POSTES;

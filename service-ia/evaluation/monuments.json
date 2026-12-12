@@ -1,0 +1,14 @@
+[
+  {"code": "KOUTOUBIA", "nom": "Mosquée Koutoubia", "ville": "Marrakech"},
+  {"code": "PALAIS_BAHIA", "nom": "Palais de la Bahia", "ville": "Marrakech"},
+  {"code": "MEDERSA_BEN_YOUSSEF", "nom": "Médersa Ben Youssef", "ville": "Marrakech"},
+  {"code": "TOMBEAUX_SAADIENS", "nom": "Tombeaux saadiens", "ville": "Marrakech"},
+  {"code": "MEDERSA_BOU_INANIA", "nom": "Médersa Bou Inania", "ville": "Fès"},
+  {"code": "BAB_BOUJLOUD", "nom": "Bab Boujloud", "ville": "Fès"},
+  {"code": "QARAOUIYINE", "nom": "Mosquée Al Quaraouiyine", "ville": "Fès"},
+  {"code": "BAB_MANSOUR", "nom": "Bab Mansour", "ville": "Meknès"},
+  {"code": "TOUR_HASSAN", "nom": "Tour Hassan", "ville": "Rabat"},
+  {"code": "KASBAH_OUDAYAS", "nom": "Kasbah des Oudayas", "ville": "Rabat"},
+  {"code": "HASSAN_II", "nom": "Mosquée Hassan II", "ville": "Casablanca"},
+  {"code": "GROTTES_HERCULE", "nom": "Grottes d'Hercule", "ville": "Tanger"}
+]

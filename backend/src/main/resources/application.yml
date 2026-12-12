@@ -24,3 +24,6 @@ app:
     # Obligatoire hors profil dev (>= 32 caractères) : sans JWT_SECRET, le démarrage échoue.
     secret: ${JWT_SECRET}
     expiration: 24h
+  ia:
+    # Micro-service IA (docker compose up service-ia). Sans lui : SPRING_PROFILES_ACTIVE=dev,mock (réponses factices).
+    url: ${SERVICE_IA_URL:http://localhost:8000}

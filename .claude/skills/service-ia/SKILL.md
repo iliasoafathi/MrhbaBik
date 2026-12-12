@@ -20,9 +20,12 @@ Un seul service FastAPI, deux endpoints. **Aucun entraînement de modèle** : in
 ## Modèles
 
 - Vision : `openai/clip-vit-base-patch32`, zero-shot.
-  - Prompts en anglais : `"a photo of {nom} in {ville}, Morocco"` par candidat + une classe
-    `"a photo of an ordinary street or building"`.
-  - Softmax sur les similarités ; si la classe « ordinaire » gagne ou score < `SEUIL_VISION` (défaut 0.6,
+  - Prompts en anglais : `"a photo of {nom} in {ville}, Morocco"` par candidat, plus **plusieurs classes
+    négatives** listées dans `CLASSES_NEGATIVES` (`app/config.py`) : rue ou bâtiment ordinaire, portrait sans bâtiment
+    visible, pièce moderne ordinaire, nourriture, capture d'écran, image vide.
+  - Garder ces classes étroites : pas de classe « personne » générique (selfies devant les monuments), ni « intérieur »
+    générique (médersas et palais de la Bahia photographiés de l'intérieur).
+  - Softmax sur les similarités ; si une classe négative gagne ou score < `SEUIL_VISION` (défaut 0.6,
     variable d'environnement) → `codeMonument = null`.
 - Sentiment : `cardiffnlp/twitter-xlm-roberta-base-sentiment` ; mapper les labels vers POSITIF / NEUTRE / NEGATIF.
 

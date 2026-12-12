@@ -1,0 +1,56 @@
+# service-ia
+
+Reconnaissance de monuments (CLIP zero-shot) et analyse de sentiments. Inférence seulement, sur CPU.
+
+## Lancer
+
+Les modèles (environ 1,7 Go) sont téléchargés une seule fois dans `D:/HFCache`, partagé entre Docker et le poste.
+Autre dossier : variable `HF_CACHE_HOTE` dans `.env` (Docker) et `HF_HOME` (en local).
+
+```powershell
+docker compose up -d service-ia          # http://localhost:8000/docs
+
+# ou en local, depuis service-ia/
+$env:HF_HOME = "D:/HFCache"
+.venv\Scripts\python -m uvicorn app.main:app --port 8000
+```
+
+Hôte Linux : le dossier monté doit appartenir à l'utilisateur du conteneur (`chown 1000 <dossier>`).
+
+`POST /recognize` accepte un paramètre facultatif `?seuil=` qui remplace `SEUIL_VISION` : il est réservé au script
+d'évaluation, le back-end ne l'utilise pas.
+
+Installation locale : `pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu`, puis
+`pip install -r requirements-dev.txt`.
+
+## Tests
+
+```powershell
+.venv\Scripts\python -m pytest             # rapides, faux modèles
+$env:HF_HOME = "D:/HFCache"
+.venv\Scripts\python -m pytest -m modeles -s   # vrais modèles, à la demande
+```
+
+## Calibrer SEUIL_VISION
+
+Déposer les photos dans `evaluation/photos/` (codes dans `evaluation/monuments.json`) :
+
+- `<CODE_MONUMENT>/` : le monument, dont des vues intérieures pour les médersas et le palais de la Bahia ;
+- `SELFIE_<CODE_MONUMENT>/` : selfies devant le monument, qui doit être reconnu (taux affiché à part) ;
+- `AUCUN/` : photos sans monument, y compris hors sujet (repas, capture d'écran, pièce moderne).
+
+Puis, service démarré :
+
+```powershell
+.venv\Scripts\python evaluation/evaluer_reconnaissance.py
+```
+
+Le résumé compare plusieurs seuils ; le détail est dans `evaluation/resultats/reconnaissance.csv`. Photos et
+résultats ne sont pas commités.
+
+## Classes négatives
+
+La photo est comparée aux monuments candidats et aux classes de `CLASSES_NEGATIVES` (`app/config.py`) : rue ou bâtiment
+ordinaire, portrait sans bâtiment, pièce moderne, nourriture, capture d'écran, image vide. Si l'une d'elles l'emporte,
+`codeMonument` est null. Les garder étroites : un selfie devant un monument ou l'intérieur d'une médersa doivent rester
+reconnus. Après une modification, relancer les tests `modeles` et l'évaluation.

@@ -1,0 +1,82 @@
+<app-onglets-exploration>
+  <section class="activites section">
+    <header class="entete-section">
+      <h1 class="titre-ecran">Activités</h1>
+      <p class="texte-secondaire">Réservation directement chez nos partenaires.</p>
+    </header>
+
+    <div class="filtres">
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Rechercher</mat-label>
+        <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+        <input matInput type="search" [ngModel]="recherche()" (ngModelChange)="changerRecherche($event)" />
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Ville</mat-label>
+        <mat-select [value]="villeId()" (valueChange)="changerVille($event)">
+          <mat-option [value]="null">Toutes les villes</mat-option>
+          @for (v of villes(); track v.id) {
+            <mat-option [value]="v.id">{{ v.nom }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>Prix maximum (MAD)</mat-label>
+        <input matInput type="number" min="0" step="50" [ngModel]="prixMax()" (ngModelChange)="changerPrix($event)" />
+      </mat-form-field>
+    </div>
+
+    <div class="puces" role="group" aria-label="Filtrer par type d'activité">
+      <button type="button" class="puce" [attr.aria-pressed]="type() === null" (click)="changerType(null)">Toutes</button>
+      @for (t of types; track t.code) {
+        <button type="button" class="puce" [attr.aria-pressed]="type() === t.code" (click)="changerType(t.code)">
+          <mat-icon aria-hidden="true">{{ t.icone }}</mat-icon>{{ t.libelle }}
+        </button>
+      }
+    </div>
+
+    @if (erreur(); as message) {
+      <div class="bloc-erreur">
+        <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+        <button mat-stroked-button type="button" (click)="charger(0)">Réessayer</button>
+      </div>
+    } @else if (chargement() && activites().length === 0) {
+      <div class="grille-cartes" aria-hidden="true">
+        <div class="squelette"></div>
+        <div class="squelette"></div>
+        <div class="squelette"></div>
+      </div>
+    } @else if (activites().length === 0) {
+      <div class="vide carte" aria-live="polite">
+        <mat-icon class="icone-vide" aria-hidden="true">local_activity</mat-icon>
+        <p>Aucune activité ne correspond à ces critères.</p>
+        @if (filtresActifs()) {
+          <button mat-stroked-button type="button" (click)="reinitialiser()">Effacer les filtres</button>
+        }
+      </div>
+    } @else {
+      <ul class="grille-cartes liste">
+        @for (a of activites(); track a.id) {
+          <li>
+            <a class="activite carte carte-interactive" [routerLink]="['/explorer/activites', a.id]">
+              <span class="icone-accent"><mat-icon aria-hidden="true">{{ iconeType(a.type) }}</mat-icon></span>
+              <span class="infos">
+                <strong class="titre">{{ a.titre }}</strong>
+                <span class="texte-secondaire">{{ libelleType(a.type) }} · {{ a.ville }} · {{ a.partenaire }}</span>
+                <span class="prix">
+                  {{ a.prix | number: '1.0-0' }} {{ a.devise }}
+                  <span class="texte-secondaire">prix indicatif</span>
+                </span>
+              </span>
+            </a>
+          </li>
+        }
+      </ul>
+      @if (encorePlus()) {
+        <button mat-stroked-button type="button" class="plus" [disabled]="chargement()" (click)="charger(page() + 1)">
+          Afficher plus
+        </button>
+      }
+    }
+  </section>
+</app-onglets-exploration>

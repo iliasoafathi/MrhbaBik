@@ -1,0 +1,51 @@
+<app-onglets-exploration>
+  <section class="favoris section">
+    <header class="entete-section">
+      <h1 class="titre-ecran">Mes favoris</h1>
+    </header>
+
+    @if (erreur(); as message) {
+      <div class="bloc-erreur">
+        <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+        <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+      </div>
+    }
+
+    @if (chargement()) {
+      <div class="squelette haut" aria-hidden="true"></div>
+    } @else if (store.favoris().length === 0) {
+      <div class="vide carte">
+        <mat-icon class="icone-vide" aria-hidden="true">favorite</mat-icon>
+        <p>Vous n'avez encore aucun lieu favori. Touchez le cœur d'un lieu pour l'ajouter.</p>
+        <a mat-flat-button routerLink="/explorer">Explorer les lieux</a>
+      </div>
+    } @else {
+      <app-carte [points]="points()" libelle="Carte de mes lieux favoris" />
+      <ul class="grille-cartes liste">
+        @for (f of store.favoris(); track f.lieuId) {
+          <li class="lieu carte">
+            <span class="icone-accent"><mat-icon aria-hidden="true">{{ natureLieu(f).icone }}</mat-icon></span>
+            <span class="infos">
+              <strong class="nom">{{ f.nom }}</strong>
+              <span class="texte-secondaire">{{ natureLieu(f).libelle }} · {{ f.ville }}</span>
+              @if (f.adresse) {
+                <span class="texte-secondaire">{{ f.adresse }}</span>
+              }
+              <app-statut-ouverture [statut]="f.statutOuverture" />
+            </span>
+            <button
+              mat-icon-button
+              type="button"
+              class="coeur"
+              [attr.aria-label]="'Retirer des favoris : ' + f.nom"
+              [disabled]="store.estEnCours(f.lieuId)"
+              (click)="retirer(f.lieuId)"
+            >
+              <mat-icon aria-hidden="true">favorite</mat-icon>
+            </button>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+</app-onglets-exploration>

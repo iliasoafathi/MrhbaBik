@@ -1,0 +1,59 @@
+.favoris {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.haut {
+  min-height: 320px;
+}
+
+.liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.lieu {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-2);
+}
+
+.infos {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.nom {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.coeur {
+  flex-shrink: 0;
+  color: var(--c-sable-action);
+}
+
+.vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.icone-vide {
+  width: 48px;
+  height: 48px;
+  font-size: 48px;
+  color: var(--c-sable);
+}

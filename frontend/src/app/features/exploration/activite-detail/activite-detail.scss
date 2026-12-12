@@ -1,0 +1,55 @@
+.detail {
+  max-width: 840px;
+  margin: 0 auto;
+}
+
+.retour {
+  align-self: flex-start;
+}
+
+.haut {
+  min-height: 320px;
+}
+
+.fiche {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+}
+
+.entete {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-2);
+
+  h1,
+  p {
+    margin: 0;
+  }
+}
+
+.description {
+  margin: 0;
+}
+
+.infos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+  margin: 0;
+
+  dd {
+    margin: 4px 0 0;
+    font-weight: 600;
+  }
+}
+
+.prix {
+  color: var(--c-sable-action);
+  font-size: 20px;
+  line-height: 28px;
+}
+
+.reserver {
+  align-self: flex-start;
+}

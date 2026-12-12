@@ -19,6 +19,7 @@ import ma.pfa.tourisme.commun.erreur.RequeteInvalideException;
 import ma.pfa.tourisme.exploration.entity.CategorieLieu;
 import ma.pfa.tourisme.exploration.entity.Lieu;
 import ma.pfa.tourisme.exploration.entity.Monument;
+import ma.pfa.tourisme.exploration.service.Horaires;
 import ma.pfa.tourisme.exploration.entity.Plat;
 import ma.pfa.tourisme.exploration.entity.Ville;
 import ma.pfa.tourisme.exploration.repository.LieuRepository;
@@ -231,7 +232,7 @@ public class MoteurItineraire {
 
     /** Monument dont l'intérieur est réservé aux musulmans (indiqué dans ses horaires). */
     static boolean interieurReserve(Lieu lieu) {
-        return lieu.getHoraires() != null && lieu.getHoraires().toLowerCase().contains("réservé");
+        return Horaires.accesReserve(lieu.getHoraires());
     }
 
     private static ActiviteProgrammee repas(Deque<Lieu> file, Set<Long> utilises, Rotation plats, String moment) {

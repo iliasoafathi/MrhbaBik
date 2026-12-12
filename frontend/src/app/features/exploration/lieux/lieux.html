@@ -1,0 +1,154 @@
+<app-onglets-exploration>
+  <section class="explorer section">
+    <header class="entete-section">
+      <h1 class="titre-ecran">Explorer autour de moi</h1>
+      <mat-button-toggle-group
+        hideSingleSelectionIndicator
+        aria-label="Affichage"
+        [value]="mode()"
+        (change)="mode.set($event.value)"
+      >
+        <mat-button-toggle value="liste"><mat-icon aria-hidden="true">list</mat-icon>Liste</mat-button-toggle>
+        <mat-button-toggle value="carte"><mat-icon aria-hidden="true">map</mat-icon>Carte</mat-button-toggle>
+      </mat-button-toggle-group>
+    </header>
+
+    <!-- Point de départ : GPS ou ville -->
+    @if (etatPosition() === 'recherche') {
+      <p class="texte-secondaire localisation">
+        <mat-icon aria-hidden="true">my_location</mat-icon>Recherche de votre position…
+      </p>
+    } @else if (source() === 'ville') {
+      @if (etatPosition() === 'refusee') {
+        <p class="encart-conseil">
+          <mat-icon aria-hidden="true">location_off</mat-icon>
+          Vous avez refusé l'accès à votre position. Choisissez une ville pour explorer ses alentours.
+        </p>
+      } @else if (etatPosition() === 'indisponible') {
+        <p class="encart-conseil">
+          <mat-icon aria-hidden="true">location_off</mat-icon>
+          Votre position est indisponible. Choisissez une ville pour explorer ses alentours.
+        </p>
+      }
+      <div class="choix-ville">
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-label>Ville</mat-label>
+          <mat-select [value]="villeId()" (valueChange)="choisirVille($event)">
+            @for (v of villes(); track v.id) {
+              <mat-option [value]="v.id">{{ v.nom }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        @if (etatPosition() === 'ok') {
+          <button mat-button type="button" (click)="source.set('gps'); charger(0)">
+            <mat-icon aria-hidden="true">my_location</mat-icon>Utiliser ma position
+          </button>
+        } @else {
+          <button mat-button type="button" (click)="localiser()">
+            <mat-icon aria-hidden="true">my_location</mat-icon>Réessayer le GPS
+          </button>
+        }
+      </div>
+    } @else {
+      <p class="texte-secondaire localisation">
+        <mat-icon aria-hidden="true">my_location</mat-icon>Autour de votre position
+        <button mat-button type="button" (click)="passerEnModeVille()">Choisir une ville</button>
+      </p>
+    }
+
+    <!-- Filtres -->
+    <div class="puces" role="group" aria-label="Filtrer par catégorie">
+      @for (f of filtres; track f.libelle) {
+        <button type="button" class="puce" [attr.aria-pressed]="filtre() === f.code" (click)="choisirFiltre(f.code)">
+          <mat-icon aria-hidden="true">{{ f.icone }}</mat-icon>{{ f.libelle }}
+        </button>
+      }
+    </div>
+    <div class="puces" role="group" aria-label="Rayon de recherche">
+      @for (r of rayons; track r) {
+        <button type="button" class="puce" [attr.aria-pressed]="rayon() === r" (click)="choisirRayon(r)">
+          {{ formaterRayon(r) }}
+        </button>
+      }
+    </div>
+
+    <!-- Résultats -->
+    @if (erreur(); as message) {
+      <div class="bloc-erreur">
+        <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+        <button mat-stroked-button type="button" (click)="charger(0)">Réessayer</button>
+      </div>
+    }
+
+    @if (!centre()) {
+      @if (etatPosition() !== 'recherche') {
+        <div class="vide carte">
+          <mat-icon class="icone-vide" aria-hidden="true">travel_explore</mat-icon>
+          <p>Choisissez une ville pour voir les lieux à découvrir.</p>
+        </div>
+      }
+    } @else if (chargement() && lieux().length === 0) {
+      <div class="grille-cartes" aria-hidden="true">
+        <div class="squelette"></div>
+        <div class="squelette"></div>
+        <div class="squelette"></div>
+      </div>
+    } @else if (!erreur() && lieux().length === 0) {
+      <div class="vide carte" aria-live="polite">
+        <mat-icon class="icone-vide" aria-hidden="true">travel_explore</mat-icon>
+        <p>
+          Aucun lieu dans un rayon de {{ formaterRayon(rayon()) }}
+          {{ source() === 'ville' ? 'autour de ' + nomVille() : 'autour de vous' }}.
+        </p>
+        <div class="actions-vide">
+          @if (rayonSuivant(); as r) {
+            <button mat-flat-button type="button" (click)="choisirRayon(r)">
+              Élargir à {{ formaterRayon(r) }}
+            </button>
+          }
+          @if (source() === 'gps') {
+            <button mat-stroked-button type="button" (click)="passerEnModeVille()">Choisir une ville</button>
+          }
+        </div>
+      </div>
+    } @else if (mode() === 'carte') {
+      <app-carte [points]="points()" [position]="positionCarte()" libelle="Carte des lieux à proximité" />
+    } @else {
+      <ul class="grille-cartes liste">
+        @for (l of lieux(); track l.id) {
+          <li class="lieu carte">
+            <span class="icone-accent"><mat-icon aria-hidden="true">{{ natureLieu(l).icone }}</mat-icon></span>
+            <span class="infos">
+              <strong class="nom">{{ l.nom }}</strong>
+              <span class="texte-secondaire">{{ natureLieu(l).libelle }} · {{ formaterDistance(l.distanceMetres) }}</span>
+              @if (l.adresse) {
+                <span class="texte-secondaire">{{ l.adresse }}</span>
+              }
+              <app-statut-ouverture [statut]="l.statutOuverture" />
+            </span>
+            @if (favoris.disponible()) {
+              <button
+                mat-icon-button
+                type="button"
+                class="coeur"
+                [class.actif]="favoris.ids().has(l.id)"
+                [attr.aria-pressed]="favoris.ids().has(l.id)"
+                [attr.aria-label]="(favoris.ids().has(l.id) ? 'Retirer des favoris : ' : 'Ajouter aux favoris : ') + l.nom"
+                [disabled]="favoris.estEnCours(l.id)"
+                (click)="basculerFavori(l.id)"
+              >
+                <mat-icon aria-hidden="true">{{ favoris.ids().has(l.id) ? 'favorite' : 'favorite_border' }}</mat-icon>
+              </button>
+            }
+          </li>
+        }
+      </ul>
+    }
+
+    @if (encorePlus() && lieux().length > 0) {
+      <button mat-stroked-button type="button" class="plus" [disabled]="chargement()" (click)="charger(page() + 1)">
+        Afficher plus
+      </button>
+    }
+  </section>
+</app-onglets-exploration>

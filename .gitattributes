@@ -1,0 +1,16 @@
+# Fins de ligne : LF dans le dépôt et dans la copie de travail, quel que soit le poste.
+* text=auto eol=lf
+
+# Scripts Windows : CRLF obligatoire (ex. backend/mvnw.cmd)
+*.cmd text eol=crlf
+*.bat text eol=crlf
+
+# Fichiers binaires : jamais de conversion ni de diff texte
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.drawio binary

@@ -25,7 +25,7 @@ const VOYAGE = {
   standing: 'STANDARD',
   compagnons: 'COUPLE',
   thematiques: ['HISTOIRE_PATRIMOINE'],
-  destinationPrincipale: { id: 1, nom: 'Marrakech', region: null },
+  destinationPrincipale: { id: 1, nom: 'Marrakech', region: null, latitude: 31.6295, longitude: -7.9811 },
   etapes: [],
   budget: { devise: 'EUR', budgetGlobal: 1200, budgetJournalier: 300, repartition: [] },
   jours: [],

@@ -51,7 +51,7 @@ class PlanningAccesPublicTest {
     @Test
     void unVisiteurGenereUnItineraire() throws Exception {
         when(planningService.generer(any())).thenReturn(new VoyageGenereDto("Séjour", 3, Devise.MAD, Standing.STANDARD,
-                TypeCompagnon.COUPLE, Set.of(Thematique.HISTOIRE_PATRIMOINE), new VilleDto(1L, "Marrakech", null),
+                TypeCompagnon.COUPLE, Set.of(Thematique.HISTOIRE_PATRIMOINE), new VilleDto(1L, "Marrakech", null, 31.6295, -7.9811),
                 List.of(), new BudgetDto(Devise.MAD, 3000, 1000, List.of()), List.of(), List.of()));
 
         mvc.perform(post("/api/voyages/generer").contentType(MediaType.APPLICATION_JSON)

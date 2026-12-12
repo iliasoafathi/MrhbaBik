@@ -47,7 +47,7 @@ public class TableauDeBordService {
         SuggestionService.Regle regle = SuggestionService.choisirRegle(meteo);
 
         return new TableauDeBordDto(
-                new VilleDto(ville.getId(), ville.getNom(), ville.getRegion()),
+                VilleDto.de(ville),
                 parDefaut ? null : Math.round(distanceKm(lat, lon, ville.getLatitude(), ville.getLongitude()) * 10) / 10.0,
                 parDefaut,
                 meteo.map(TableauDeBordService::versDto).orElseGet(MeteoDto::indisponible),

@@ -166,7 +166,7 @@ public class PlanningService {
     }
 
     private static VilleDto versDto(Ville v) {
-        return new VilleDto(v.getId(), v.getNom(), v.getRegion());
+        return VilleDto.de(v);
     }
 
     private static LieuProgrammeDto versDto(Lieu lieu) {

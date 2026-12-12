@@ -11,24 +11,51 @@ app-carte {
   // Sous les menus et dialogues Material
   z-index: 0;
 
-  // Marqueurs vectoriels : couleurs de la charte (les propriétés CSS priment sur les attributs SVG)
-  .marqueur-lieu {
-    fill: var(--c-sarcelle);
-    fill-opacity: 0.9;
-    stroke: var(--c-blanc);
+  // Épingle de lieu : goutte sable, pointe en bas (carré arrondi tourné de 45°)
+  .marqueur .epingle {
+    display: block;
+    width: 24px;
+    height: 24px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    border: 2px solid var(--c-blanc);
+    box-shadow: var(--ombre-1);
+    box-sizing: border-box;
+  }
+
+  .marqueur-lieu .epingle {
+    background: var(--c-sable);
+  }
+
+  .marqueur-favori .epingle {
+    background: var(--c-sable-action);
+    border-color: var(--c-creme);
+  }
+
+  // Ma position : point sarcelle cerclé de blanc
+  .marqueur-position .point {
+    display: block;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--c-sarcelle);
+    border: 3px solid var(--c-blanc);
+    box-shadow: var(--ombre-2);
+    box-sizing: border-box;
+  }
+
+  .marqueur:focus-visible {
+    outline: 2px solid var(--c-sarcelle);
+    outline-offset: 2px;
+  }
+
+  // Rayon de recherche (SVG) : contour sarcelle discret, les propriétés CSS priment sur les attributs
+  .cercle-rayon {
+    stroke: var(--c-sarcelle);
     stroke-width: 2;
-  }
-
-  .marqueur-favori {
-    fill: var(--c-sable);
-    stroke: var(--c-foret);
-  }
-
-  .marqueur-position {
-    fill: var(--c-foret);
-    fill-opacity: 1;
-    stroke: var(--c-blanc);
-    stroke-width: 3;
+    stroke-dasharray: 6 6;
+    fill: var(--c-sarcelle);
+    fill-opacity: 0.06;
   }
 
   .popup-lieu {

@@ -112,7 +112,13 @@
         </div>
       </div>
     } @else if (mode() === 'carte') {
-      <app-carte [points]="points()" [position]="positionCarte()" libelle="Carte des lieux à proximité" />
+      <app-carte
+        [points]="points()"
+        [position]="positionCarte()"
+        [centre]="centreCarte()"
+        [rayon]="rayon()"
+        libelle="Carte des lieux à proximité"
+      />
     } @else {
       <ul class="grille-cartes liste">
         @for (l of lieux(); track l.id) {

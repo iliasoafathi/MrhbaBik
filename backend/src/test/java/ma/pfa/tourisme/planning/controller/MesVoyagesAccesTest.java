@@ -67,7 +67,7 @@ class MesVoyagesAccesTest {
 
     private static VoyageGenereDto programme() {
         return new VoyageGenereDto("Séjour", 3, Devise.MAD, Standing.STANDARD, TypeCompagnon.COUPLE,
-                Set.of(Thematique.HISTOIRE_PATRIMOINE), new VilleDto(1L, "Marrakech", null), List.of(),
+                Set.of(Thematique.HISTOIRE_PATRIMOINE), new VilleDto(1L, "Marrakech", null, 31.6295, -7.9811), List.of(),
                 new BudgetDto(Devise.MAD, 3000, 1000, List.of()), List.of(), List.of());
     }
 
@@ -112,7 +112,7 @@ class MesVoyagesAccesTest {
     @Test
     void unVoyageurListeSesVoyages() throws Exception {
         when(planningService.mesVoyages(eq(EMAIL), any())).thenReturn(new PageImpl<>(List.of(new VoyageResumeDto(
-                10L, "Séjour", 3, new VilleDto(1L, "Marrakech", null), 3000, Devise.MAD, LocalDateTime.now(), false))));
+                10L, "Séjour", 3, new VilleDto(1L, "Marrakech", null, 31.6295, -7.9811), 3000, Devise.MAD, LocalDateTime.now(), false))));
 
         mvc.perform(get("/api/voyages").with(voyageur()))
                 .andExpect(status().isOk())

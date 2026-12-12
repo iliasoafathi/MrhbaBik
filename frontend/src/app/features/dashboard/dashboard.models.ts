@@ -6,6 +6,9 @@ export interface VilleDto {
   id: number;
   nom: string;
   region: string | null;
+  /** Centre de la ville. */
+  latitude: number;
+  longitude: number;
 }
 
 export interface MeteoDto {

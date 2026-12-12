@@ -37,7 +37,7 @@ public class EvenementService {
         EvenementCulturel e = evenementCulturelRepository.findWithVilleById(id)
                 .orElseThrow(() -> new RessourceIntrouvableException("Événement introuvable."));
         VilleDto ville = e.getVille() == null ? null
-                : new VilleDto(e.getVille().getId(), e.getVille().getNom(), e.getVille().getRegion());
+                : VilleDto.de(e.getVille());
         return new EvenementDto(e.getId(), e.getTitre(), e.getDescription(), e.getDateDebut(), e.getDateFin(), ville);
     }
 }

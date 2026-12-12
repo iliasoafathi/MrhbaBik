@@ -87,7 +87,13 @@ export class Lieux implements OnInit {
   /** Position affichée sur la carte (uniquement le GPS : le centre d'une ville n'est pas « vous »). */
   protected readonly positionCarte = computed(() => (this.source() === 'gps' ? this.position() : null));
   protected readonly rayonSuivant = computed(() => RAYONS.find((r) => r > this.rayon()) ?? null);
-  protected readonly nomVille = computed(() => this.villes().find((v) => v.id === this.villeId())?.nom ?? '');
+  private readonly ville = computed(() => this.villes().find((v) => v.id === this.villeId()) ?? null);
+  protected readonly nomVille = computed(() => this.ville()?.nom ?? '');
+  /** Centre de la carte en mode ville : centre de la ville choisie (coordonnées renvoyées par /api/villes). */
+  protected readonly centreCarte = computed(() => {
+    const v = this.source() === 'ville' ? this.ville() : null;
+    return v ? { latitude: v.latitude, longitude: v.longitude } : null;
+  });
   protected readonly points = computed<PointCarte[]>(() =>
     this.lieux().map((l) => ({
       id: l.id,

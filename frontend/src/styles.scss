@@ -3,6 +3,8 @@
 @use '@angular/material' as mat;
 @use './styles/theme-colors' as couleurs;
 @use './styles/tokens';
+// Styles de Leaflet (carte de l'exploration) : sans eux, tuiles éparpillées et marqueurs mal placés.
+@use 'leaflet/dist/leaflet.css';
 
 :root {
   @include tokens.jetons;

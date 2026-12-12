@@ -19,7 +19,7 @@ const meteoIndisponible: MeteoDto = {
 };
 
 const tableau: TableauDeBordDto = {
-  ville: { id: 1, nom: 'Marrakech', region: 'Marrakech-Safi' },
+  ville: { id: 1, nom: 'Marrakech', region: 'Marrakech-Safi', latitude: 31.6295, longitude: -7.9811 },
   distanceKm: null,
   positionParDefaut: true,
   meteo: meteoIndisponible,

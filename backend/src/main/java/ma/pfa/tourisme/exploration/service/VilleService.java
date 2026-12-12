@@ -16,7 +16,7 @@ public class VilleService {
 
     public List<VilleDto> lister() {
         return villeRepository.findAllByOrderByNomAsc().stream()
-                .map(v -> new VilleDto(v.getId(), v.getNom(), v.getRegion()))
+                .map(VilleDto::de)
                 .toList();
     }
 }

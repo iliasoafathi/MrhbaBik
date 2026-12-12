@@ -52,7 +52,7 @@ class AccesPublicTableauDeBordTest {
     @Test
     void unVisiteurConsulteLeTableauDeBord() throws Exception {
         when(tableauDeBordService.consulter(null, null)).thenReturn(new TableauDeBordDto(
-                new VilleDto(1L, "Marrakech", "Marrakech-Safi"), null, true, MeteoDto.indisponible(), "r", List.of()));
+                new VilleDto(1L, "Marrakech", "Marrakech-Safi", 31.6295, -7.9811), null, true, MeteoDto.indisponible(), "r", List.of()));
 
         mvc.perform(get("/api/tableau-de-bord"))
                 .andExpect(status().isOk())

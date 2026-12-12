@@ -30,9 +30,9 @@ describe('Planifier', () => {
     const http = TestBed.inject(HttpTestingController);
     fixture.detectChanges();
     http.expectOne('/api/villes').flush([
-      { id: 1, nom: 'Marrakech', region: 'Marrakech-Safi' },
-      { id: 2, nom: 'Fès', region: 'Fès-Meknès' },
-      { id: 3, nom: 'Meknès', region: 'Fès-Meknès' },
+      { id: 1, nom: 'Marrakech', region: 'Marrakech-Safi', latitude: 31.6295, longitude: -7.9811 },
+      { id: 2, nom: 'Fès', region: 'Fès-Meknès', latitude: 34.0331, longitude: -5.0003 },
+      { id: 3, nom: 'Meknès', region: 'Fès-Meknès', latitude: 33.8935, longitude: -5.5473 },
     ]);
     fixture.detectChanges();
     // Accès aux membres protégés pour le test
@@ -79,8 +79,8 @@ describe('Planifier', () => {
       standing: 'STANDARD',
       compagnons: 'COUPLE',
       thematiques: ['HISTOIRE_PATRIMOINE'],
-      destinationPrincipale: { id: 1, nom: 'Marrakech', region: null },
-      etapes: [{ id: 2, nom: 'Fès', region: null }],
+      destinationPrincipale: { id: 1, nom: 'Marrakech', region: null, latitude: 31.6295, longitude: -7.9811 },
+      etapes: [{ id: 2, nom: 'Fès', region: null, latitude: 34.0331, longitude: -5.0003 }],
       budget: {
         devise: 'MAD',
         budgetGlobal: 4000,
@@ -91,7 +91,7 @@ describe('Planifier', () => {
         {
           numeroJour: 1,
           titre: 'Jour 1 · Marrakech',
-          ville: { id: 1, nom: 'Marrakech', region: null },
+          ville: { id: 1, nom: 'Marrakech', region: null, latitude: 31.6295, longitude: -7.9811 },
           coutJour: 0,
           activites: [
             { ordre: 1, creneau: 'Matin', description: 'Demi-journée libre : temps de repos', coutEstime: 0, libre: true, lieu: null },

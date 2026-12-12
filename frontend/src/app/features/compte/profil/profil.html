@@ -6,18 +6,21 @@
   } @else if (profil(); as p) {
     <header class="entete-profil">
       <span class="avatar" aria-hidden="true">{{ initiales() }}</span>
-      <div>
+      <div class="identite">
         <h1 class="titre-ecran">{{ p.prenom }} {{ p.nom }}</h1>
-        <p class="texte-secondaire">{{ p.email }}</p>
-        <p class="infos">
-          <span class="badge">
-            <mat-icon aria-hidden="true">{{ p.role === 'ADMIN' ? 'shield_person' : 'hiking' }}</mat-icon>
-            {{ p.role === 'ADMIN' ? 'Administrateur' : 'Voyageur' }}
-          </span>
-          <span class="texte-secondaire">Inscrit le {{ p.dateInscription | date: 'dd/MM/yyyy' }}</span>
-        </p>
+        <span class="badge">
+          <mat-icon aria-hidden="true">{{ p.role === 'ADMIN' ? 'shield_person' : 'hiking' }}</mat-icon>
+          {{ p.role === 'ADMIN' ? 'Administrateur' : 'Voyageur' }}
+        </span>
       </div>
     </header>
+    <p class="infos texte-secondaire">
+      <span><mat-icon aria-hidden="true">mail</mat-icon>{{ p.email }}</span>
+      <span>
+        <mat-icon aria-hidden="true">calendar_month</mat-icon>Inscrit le
+        {{ p.dateInscription | date: 'dd/MM/yyyy' }}
+      </span>
+    </p>
 
     <mat-card appearance="raised">
       @if (enregistrement()) {

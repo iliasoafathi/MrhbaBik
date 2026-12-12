@@ -92,11 +92,14 @@
     background: var(--fond);
   }
 
+  // Onglet actif : pastille sable, icône forêt (jamais de texte sur le sable)
   &.active {
-    color: var(--c-sarcelle);
+    color: var(--c-foret);
+    font-weight: 700;
 
     .indicateur {
-      background: var(--fond);
+      background: var(--c-sable);
+      color: var(--c-foret);
     }
 
     .mat-icon {
@@ -104,15 +107,15 @@
     }
   }
 
-  // Scanner : bouton central rond, sarcelle, surélevé
+  // Scanner : bouton central rond, fond sable, icône forêt, surélevé
   &.principale {
     .indicateur {
       width: 56px;
       height: 56px;
       margin-top: calc(-1 * var(--espace-3));
       border-radius: 50%;
-      background: var(--degrade-hero);
-      color: var(--c-blanc);
+      background: var(--c-sable);
+      color: var(--c-foret);
       box-shadow: var(--ombre-2);
       transition: transform var(--transition);
     }
@@ -122,7 +125,7 @@
     }
 
     &.active .indicateur {
-      outline: 2px solid var(--c-sable);
+      outline: 2px solid var(--c-foret);
       outline-offset: 2px;
     }
   }

@@ -33,9 +33,10 @@ html {
   // Rôles M3 recalés sur les valeurs exactes de la charte.
   @include mat.theme-overrides(
     (
-      primary: var(--c-sarcelle),
+      primary: var(--c-sable-action),
       on-primary: var(--c-blanc),
-      tertiary: var(--c-sable-texte),
+      tertiary: var(--c-sarcelle),
+      on-tertiary: var(--c-blanc),
       on-surface: var(--c-foret),
       on-surface-variant: var(--texte-doux),
       surface: var(--c-menthe),
@@ -63,6 +64,8 @@ html {
       outlined-container-shape: var(--rayon-pilule),
       outlined-container-height: 48px,
       outlined-outline-color: var(--c-sarcelle),
+      outlined-label-text-color: var(--c-sarcelle),
+      text-label-text-color: var(--c-sarcelle),
       text-container-shape: var(--rayon-pilule),
       text-container-height: 48px,
     )
@@ -71,6 +74,8 @@ html {
   @include mat.form-field-overrides(
     (
       outlined-container-shape: var(--rayon-s),
+      outlined-focus-outline-color: var(--c-sarcelle),
+      outlined-focus-label-text-color: var(--c-sarcelle),
     )
   );
 }
@@ -156,7 +161,7 @@ h3 {
     height: 64px;
     border-radius: var(--rayon-l);
     background: var(--degrade-hero);
-    color: var(--c-blanc);
+    color: var(--c-foret); // icône forêt sur sable, jamais de blanc
     display: grid;
     place-items: center;
     box-shadow: var(--ombre-2);

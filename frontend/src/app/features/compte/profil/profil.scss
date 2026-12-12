@@ -4,18 +4,15 @@
   gap: var(--espace-2);
   padding: var(--espace-3);
   border-radius: var(--rayon-l);
-  background: var(--degrade-hero);
+  background: var(--degrade-hero); // crème vers sable : texte forêt ≥ 24 px gras uniquement
   box-shadow: var(--ombre-1);
+}
 
-  h1,
-  p {
-    margin: 0;
-    color: var(--c-blanc);
-  }
-
-  .texte-secondaire {
-    color: var(--c-blanc);
-  }
+.identite {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-1);
 }
 
 .avatar {
@@ -25,18 +22,32 @@
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: var(--c-creme);
+  background: var(--surface);
   color: var(--c-foret);
   font-size: 24px;
   font-weight: 700;
+  box-shadow: var(--ombre-1);
 }
 
-.entete-profil .infos {
+// Petits textes sous le bandeau (pas de texte < 24 px sur le sable)
+.infos {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--espace-1);
-  margin-top: var(--espace-1);
+  gap: var(--espace-1) var(--espace-3);
+  margin: 0;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--espace-1);
+  }
+
+  .mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: var(--c-sable-action);
+  }
 }
 
 .badge {
@@ -46,7 +57,7 @@
   min-height: 32px;
   padding: 0 var(--espace-2);
   border-radius: var(--rayon-pilule);
-  background: var(--c-creme);
+  background: var(--surface);
   color: var(--c-foret);
   font-size: 14px;
   font-weight: 600;
@@ -55,7 +66,7 @@
     width: 18px;
     height: 18px;
     font-size: 18px;
-    color: var(--c-sable-texte);
+    color: var(--c-sable-action);
   }
 }
 

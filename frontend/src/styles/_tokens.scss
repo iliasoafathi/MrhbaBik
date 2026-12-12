@@ -4,10 +4,10 @@
 
 @mixin jetons {
   // Palette
+  --c-sable: #d6955b; // primaire : surfaces, icônes, Scanner ; jamais de texte blanc dessus ni de texte sable sur fond clair
+  --c-sable-action: #935925; // boutons principaux pleins (texte blanc) et texte couleur sable
+  --c-sarcelle: #226d68; // tertiaire : liens, boutons secondaires, sélection, focus
   --c-foret: #18534f;
-  --c-sarcelle: #226d68;
-  --c-sable: #d6955b; // décoratif uniquement, jamais en texte
-  --c-sable-texte: #935925;
   --c-creme: #feeaa1;
   --c-menthe: #ecf8f6;
   --c-blanc: #ffffff;
@@ -46,8 +46,8 @@
   --espace-6: 48px;
 
   // Dégradés
-  --degrade-hero: linear-gradient(135deg, var(--c-sarcelle) 0%, var(--c-foret) 100%);
-  --degrade-chaud: linear-gradient(135deg, var(--c-creme) 0%, var(--c-sable) 100%);
+  --degrade-hero: linear-gradient(135deg, var(--c-creme) 0%, var(--c-sable) 100%); // texte forêt ≥ 24 px gras
+  --degrade-frais: linear-gradient(135deg, var(--c-menthe) 0%, var(--c-blanc) 100%);
 
   // Mouvement
   --transition: 200ms cubic-bezier(0.2, 0, 0, 1);

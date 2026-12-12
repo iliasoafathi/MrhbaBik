@@ -39,7 +39,7 @@ Le MVP couvre 33 exigences réparties sur six modules ; chaque exigence correspo
 | --- | --- | --- | --- |
 | EF-01 | M0 Compte | S'inscrire avec nom, prénom, e-mail et mot de passe (données validées) | Visiteur |
 | EF-02 | M0 Compte | S'authentifier par e-mail et mot de passe (session JWT) | Visiteur, Admin |
-| EF-03 | M0 Compte | Réinitialiser son mot de passe oublié | Visiteur |
+| EF-03 | M0 Compte | ~~Réinitialiser son mot de passe oublié~~ **Hors MVP** (nécessite l'envoi d'e-mails, voir « Hors périmètre MVP et évolutions ») | Visiteur |
 | EF-04 | M0 Compte | Gérer son profil et ses préférences (langue, devise) | Voyageur |
 | EF-05 | M0 Compte | Se déconnecter | Voyageur, Admin |
 | EF-06 | M1 Tableau de bord | Afficher un accueil contextualisé : salutation selon l'heure et position GPS | Visiteur |
@@ -251,6 +251,7 @@ Ces fonctions sont volontairement exclues du MVP ; elles constituent les perspec
 
 | Évolution | Intérêt |
 | --- | --- |
+| Réinitialisation du mot de passe oublié (EF-03), par lien envoyé par e-mail | Autonomie du voyageur ; exige un service d'envoi d'e-mails (SMTP), absent du MVP |
 | Photos de référence pour les monuments mal reconnus (CLIP hybride) | Meilleure précision sur les monuments peu connus, sans changer de modèle |
 | Classifieur entraîné par transfer learning (MobileNet, EfficientNet) | Métriques comparables (précision, matrice de confusion) |
 | Fine-tuning du modèle de sentiments sur des avis touristiques et la darija | Meilleure analyse des avis locaux |

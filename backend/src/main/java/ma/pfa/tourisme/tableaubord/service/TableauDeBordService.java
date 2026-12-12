@@ -10,7 +10,7 @@ import ma.pfa.tourisme.exploration.entity.Ville;
 import ma.pfa.tourisme.exploration.repository.VilleRepository;
 import ma.pfa.tourisme.tableaubord.dto.MeteoDto;
 import ma.pfa.tourisme.tableaubord.dto.TableauDeBordDto;
-import ma.pfa.tourisme.tableaubord.dto.VilleDto;
+import ma.pfa.tourisme.exploration.dto.VilleDto;
 import org.springframework.stereotype.Service;
 
 /**

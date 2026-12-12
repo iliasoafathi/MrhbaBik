@@ -1,0 +1,174 @@
+.resultat {
+  max-width: 960px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+}
+
+// Bandeau : dégradé crème vers sable, titre forêt gras
+.hero {
+  padding: var(--espace-3);
+  border-radius: var(--rayon-l);
+  background: var(--degrade-hero);
+  box-shadow: var(--ombre-1);
+}
+
+.resume,
+.note {
+  margin: 0;
+}
+
+h3 {
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+
+.budget {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.montants {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-3);
+
+  p {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+  }
+}
+
+.grand {
+  font-size: 24px;
+  line-height: 32px;
+}
+
+// Barre 40/30/30 : la légende donne les montants en texte
+.barre {
+  display: flex;
+  height: 16px;
+  border-radius: var(--rayon-pilule);
+  overflow: hidden;
+  gap: 2px;
+}
+
+.HEBERGEMENT {
+  background: var(--c-foret);
+}
+
+.RESTAURATION {
+  background: var(--c-sarcelle);
+}
+
+.TRANSPORT_VISITES {
+  background: var(--c-sable);
+}
+
+.legende {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: var(--espace-1);
+  }
+}
+
+.pastille {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+}
+
+.jour {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.entete-jour {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espace-1);
+}
+
+.creneaux {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+
+  li {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: start;
+    gap: var(--espace-2);
+    padding: var(--espace-1);
+    border-radius: var(--rayon-m);
+  }
+
+  // Demi-journée ou repas libre : fond menthe, bordure pointillée
+  .libre {
+    background: var(--fond);
+    outline: 1px dashed var(--bordure);
+  }
+}
+
+.activite {
+  display: flex;
+  flex-direction: column;
+}
+
+.creneau {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-1);
+}
+
+.badge-libre {
+  padding: 0 var(--espace-1);
+  border-radius: var(--rayon-pilule);
+  background: var(--c-creme);
+  color: var(--c-foret);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.description {
+  font-weight: 600;
+}
+
+.cout {
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.plat {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-2);
+
+  p {
+    margin: 0;
+  }
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+}

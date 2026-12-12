@@ -21,9 +21,11 @@ import jakarta.persistence.Table;
 import jakarta.persistence.Transient;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -103,6 +105,15 @@ public class Voyage {
     @Transient
     public double getBudgetJournalier() {
         return dureeJours > 0 ? budgetGlobal / dureeJours : 0;
+    }
+
+    /** Répartition fixe du budget global : 40 % hébergement, 30 % restauration, 30 % transports et visites. */
+    public Map<PosteDepense, Double> calculerRepartition() {
+        Map<PosteDepense, Double> repartition = new EnumMap<>(PosteDepense.class);
+        for (PosteDepense poste : PosteDepense.values()) {
+            repartition.put(poste, budgetGlobal * poste.getPart());
+        }
+        return repartition;
     }
 
     public void ajouterJour(JourItineraire jour) {

@@ -1,0 +1,33 @@
+<section class="section" aria-labelledby="titre-urgences">
+  <div class="entete-section">
+    <h2 id="titre-urgences" class="titre-section">Numéros d'urgence</h2>
+    <p class="texte-secondaire">Appel gratuit depuis un téléphone marocain.</p>
+  </div>
+
+  @if (chargement()) {
+    <div class="squelette" aria-hidden="true"></div>
+  } @else if (erreur(); as message) {
+    <div class="bloc-erreur">
+      <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+      <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+    </div>
+  } @else {
+    <ul class="carte liste">
+      @for (n of numeros(); track n.id) {
+        <li>
+          <span class="icone-accent" aria-hidden="true"><mat-icon>emergency</mat-icon></span>
+          <span class="service">
+            {{ n.service }}
+            @if (n.ville) {
+              <span class="texte-secondaire">{{ n.ville }}</span>
+            }
+          </span>
+          <a mat-stroked-button [href]="'tel:' + n.numero" [attr.aria-label]="'Appeler ' + n.service + ' au ' + n.numero">
+            <mat-icon aria-hidden="true">call</mat-icon>
+            {{ n.numero }}
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</section>

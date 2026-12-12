@@ -1,0 +1,33 @@
+<section class="section" aria-labelledby="titre-suggestions">
+  <div class="entete-section">
+    <h2 id="titre-suggestions" class="titre-section">Que faire aujourd'hui ?</h2>
+    <p class="texte-secondaire">{{ raison() }}</p>
+  </div>
+
+  <div class="grille-cartes">
+    @for (s of suggestions(); track s.code) {
+      <article class="carte suggestion">
+        <div class="titre">
+          <span class="icone-accent" aria-hidden="true"><mat-icon>{{ s.icone }}</mat-icon></span>
+          <h3>{{ s.titre }}</h3>
+        </div>
+        <p class="texte-secondaire">{{ s.description }}</p>
+        @if (s.lieux.length) {
+          <ul class="lieux" aria-label="Lieux suggérés">
+            @for (l of s.lieux; track l.id) {
+              <li>
+                <mat-icon aria-hidden="true">location_on</mat-icon>
+                <span>
+                  {{ l.nom }}
+                  @if (l.horaires) {
+                    <span class="texte-secondaire horaires">{{ l.horaires }}</span>
+                  }
+                </span>
+              </li>
+            }
+          </ul>
+        }
+      </article>
+    }
+  </div>
+</section>

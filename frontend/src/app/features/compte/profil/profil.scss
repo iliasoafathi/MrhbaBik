@@ -85,28 +85,14 @@
   gap: var(--espace-2);
 }
 
-// Chargement : squelettes menthe animés
+// Chargement : squelettes (animation globale, voir styles.scss)
 .squelette {
-  border-radius: var(--rayon-l);
-  background: linear-gradient(90deg, var(--bordure) 0%, var(--surface) 50%, var(--bordure) 100%);
-  background-size: 200% 100%;
-  animation: reflet 1.2s ease-in-out infinite;
-
   &.entete {
     height: 112px;
+    border-radius: var(--rayon-l);
   }
 
   &.bloc {
     height: 320px;
-    border-radius: var(--rayon-m);
-  }
-}
-
-@keyframes reflet {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: -100% 0;
   }
 }

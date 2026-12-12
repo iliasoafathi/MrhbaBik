@@ -1,0 +1,50 @@
+<section class="section" aria-labelledby="titre-actualites">
+  <div class="entete-section">
+    <h2 id="titre-actualites" class="titre-section">Actualités culturelles</h2>
+  </div>
+
+  @if (erreur(); as message) {
+    <div class="bloc-erreur">
+      <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+      <button mat-stroked-button type="button" (click)="reessayer()">Réessayer</button>
+    </div>
+  }
+
+  <div class="grille-cartes">
+    @for (e of evenements(); track e.id) {
+      <a class="carte carte-interactive evenement" [routerLink]="['/evenements', e.id]">
+        <span class="date" aria-hidden="true">
+          <span class="jour">{{ e.dateDebut | date: 'd' }}</span>
+          <span class="mois">{{ e.dateDebut | date: 'MMM' }}</span>
+        </span>
+        <span class="texte">
+          <strong>{{ e.titre }}</strong>
+          <span class="texte-secondaire">
+            @if (e.ville) {
+              {{ e.ville }} ·
+            }
+            {{ e.dateDebut | date: 'd MMM' }}
+            @if (e.dateFin && e.dateFin !== e.dateDebut) {
+              – {{ e.dateFin | date: 'd MMM y' }}
+            } @else {
+              {{ e.dateDebut | date: 'y' }}
+            }
+          </span>
+        </span>
+        <mat-icon class="chevron" aria-hidden="true">chevron_right</mat-icon>
+      </a>
+    } @empty {
+      @if (!chargement() && !erreur()) {
+        <p class="texte-secondaire">Aucun événement à venir pour le moment.</p>
+      }
+    }
+    @if (chargement()) {
+      <div class="squelette" aria-hidden="true"></div>
+      <div class="squelette" aria-hidden="true"></div>
+    }
+  </div>
+
+  @if (encoreDesPages() && !chargement()) {
+    <button mat-stroked-button type="button" class="plus" (click)="suivante()">Afficher plus d'événements</button>
+  }
+</section>

@@ -10,6 +10,7 @@ import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /** Traduit les exceptions en réponses JSON {@code {code, message}}. */
@@ -33,6 +34,13 @@ public class GestionnaireErreurs {
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErreurDto> illisible(HttpMessageNotReadableException e) {
         return ResponseEntity.badRequest().body(new ErreurDto("REQUETE_INVALIDE", "Corps de requête invalide."));
+    }
+
+    /** Paramètre de requête mal typé (ex. lat=abc, type=INCONNU). */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErreurDto> parametreInvalide(MethodArgumentTypeMismatchException e) {
+        return ResponseEntity.badRequest()
+                .body(new ErreurDto("REQUETE_INVALIDE", "Paramètre invalide : " + e.getName() + "."));
     }
 
     /** Refus levé par {@code @PreAuthorize} : l'utilisateur est connecté mais n'a pas le rôle requis. */

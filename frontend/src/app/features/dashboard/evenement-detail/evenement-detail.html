@@ -1,0 +1,50 @@
+<article class="detail">
+  <a mat-button routerLink="/" class="retour">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>
+    Retour à l'accueil
+  </a>
+
+  @if (chargement()) {
+    <div class="squelette entete" aria-hidden="true"></div>
+    <div class="squelette" aria-hidden="true"></div>
+    <p class="visuellement-cache" role="status">Chargement de l'événement…</p>
+  } @else if (evenement(); as e) {
+    <header class="entete-evenement">
+      <span class="pastille" aria-hidden="true"><mat-icon>festival</mat-icon></span>
+      <h1 class="titre-ecran">{{ e.titre }}</h1>
+    </header>
+
+    <div class="carte infos">
+      <p>
+        <mat-icon aria-hidden="true">calendar_month</mat-icon>
+        @if (e.dateFin && e.dateFin !== e.dateDebut) {
+          Du {{ e.dateDebut | date: 'EEEE d MMMM y' }} au {{ e.dateFin | date: 'EEEE d MMMM y' }}
+        } @else {
+          Le {{ e.dateDebut | date: 'EEEE d MMMM y' }}
+        }
+      </p>
+      @if (e.ville) {
+        <p>
+          <mat-icon aria-hidden="true">location_on</mat-icon>
+          {{ e.ville.nom }}
+          @if (e.ville.region) {
+            <span class="texte-secondaire">· {{ e.ville.region }}</span>
+          }
+        </p>
+      }
+      @if (e.description) {
+        <p class="description">{{ e.description }}</p>
+      }
+    </div>
+  } @else {
+    <div class="carte etat-vide">
+      <span class="icone-accent" aria-hidden="true">
+        <mat-icon>{{ introuvable() ? 'event_busy' : 'error' }}</mat-icon>
+      </span>
+      <p role="alert">{{ introuvable() ? 'Cet événement est introuvable.' : erreur() }}</p>
+      @if (!introuvable()) {
+        <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+      }
+    </div>
+  }
+</article>

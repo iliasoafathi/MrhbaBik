@@ -1,0 +1,49 @@
+.suggestion {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+
+  p {
+    margin: 0;
+  }
+}
+
+.titre {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+
+  h3 {
+    font-size: 16px;
+    line-height: 24px;
+    font-weight: 600;
+  }
+}
+
+.lieux {
+  list-style: none;
+  margin: var(--espace-1) 0 0;
+  padding: var(--espace-1) 0 0;
+  border-top: 1px solid var(--bordure);
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+
+  li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espace-1);
+  }
+
+  .mat-icon {
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    font-size: 20px;
+    color: var(--c-sable);
+  }
+}
+
+.horaires {
+  display: block;
+}

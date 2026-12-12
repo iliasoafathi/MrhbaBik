@@ -27,7 +27,7 @@ Le système distingue trois acteurs humains et cinq systèmes externes ; le Voya
 | Administrateur | Humain, authentifié | Gère le contenu touristique ; consulte les avis et leurs statistiques, sans les modifier |
 | API Météo (Open-Meteo) | Système externe | Fournit la météo locale |
 | Services OpenStreetMap | Système externe | Fond de carte, données des lieux, géocodage |
-| Plateformes partenaires | Système externe | Reçoivent les redirections de réservation (KKday, KiwiTaxi, GetTransfer, Airalo) |
+| Plateformes partenaires | Système externe | Reçoivent les redirections de réservation (KKday, KiwiTaxi, GetTransfer, Airalo, SafetyWing, DiscoverCars) |
 | API IA Vision | Micro-service interne | Reconnaît un monument à partir d'une photo |
 | API IA NLP | Micro-service interne | Classe un avis en positif, neutre ou négatif |
 
@@ -194,7 +194,7 @@ Toutes les API utilisées sont gratuites et sans clé ; les deux fonctions d'IA 
 | [Nominatim](https://wiki.openstreetmap.org/wiki/Nominatim) | Adresse ↔ coordonnées | 1 requête/s maximum, User-Agent personnalisé, cache |
 | [Frankfurter](https://frankfurter.dev/) (optionnel) | Conversion de devises, MAD inclus | Gratuit, sans clé |
 
-Les plateformes partenaires (KKday, KiwiTaxi, GetTransfer, Airalo) sont de simples liens de redirection stockés en base, sans appel d'API.
+Les plateformes partenaires (KKday, KiwiTaxi, GetTransfer, Airalo, SafetyWing pour l'assurance voyage, DiscoverCars pour la location de voiture) sont de simples liens de redirection stockés en base, sans appel d'API.
 
 **Micro-service `service-ia` (Python, FastAPI)**
 

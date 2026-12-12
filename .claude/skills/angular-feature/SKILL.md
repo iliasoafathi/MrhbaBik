@@ -41,4 +41,6 @@ Composants **standalone**. Section `admin/` protégée par un guard de rôle `AD
 
 ## Tests
 
-Un test Jasmine par service de feature (appels HTTP mockés avec `HttpTestingController`).
+Tests **Vitest** (builder `@angular/build:unit-test`, globals `describe`/`it`/`expect`/`vi`), pas Jasmine ni Karma :
+espions avec `vi.spyOn` / `vi.fn`. Un test par service de feature (appels HTTP mockés avec
+`provideHttpClientTesting()` et `HttpTestingController`). Lancement non interactif : `npx ng test --watch=false`.

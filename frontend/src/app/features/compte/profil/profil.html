@@ -1,0 +1,76 @@
+<mat-card class="carte-formulaire">
+  @if (chargement() || enregistrement()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <mat-card-header>
+    <mat-card-title>Mon profil</mat-card-title>
+    @if (profil(); as p) {
+      <mat-card-subtitle>
+        {{ p.email }} · {{ p.role === 'ADMIN' ? 'Administrateur' : 'Voyageur' }} · inscrit le
+        {{ p.dateInscription | date: 'dd/MM/yyyy' }}
+      </mat-card-subtitle>
+    }
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (chargement()) {
+      <p>Chargement du profil…</p>
+    } @else if (profil(); as p) {
+      <form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+        <div class="ligne">
+          <mat-form-field appearance="outline">
+            <mat-label>Prénom</mat-label>
+            <input matInput formControlName="prenom" autocomplete="given-name" />
+            @if (formulaire.controls.prenom.hasError('required')) {
+              <mat-error>Le prénom est obligatoire.</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>Nom</mat-label>
+            <input matInput formControlName="nom" autocomplete="family-name" />
+            @if (formulaire.controls.nom.hasError('required')) {
+              <mat-error>Le nom est obligatoire.</mat-error>
+            }
+          </mat-form-field>
+        </div>
+
+        @if (p.role === 'VOYAGEUR') {
+          <div class="ligne">
+            <mat-form-field appearance="outline">
+              <mat-label>Langue</mat-label>
+              <mat-select formControlName="langue">
+                <mat-option value="fr">Français</mat-option>
+                <mat-option value="en">English</mat-option>
+                <mat-option value="ar">العربية</mat-option>
+              </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Devise préférée</mat-label>
+              <mat-select formControlName="devisePreferee">
+                @for (devise of devises; track devise) {
+                  <mat-option [value]="devise">{{ devise }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+        }
+
+        @if (erreur(); as message) {
+          <p class="message-erreur" role="alert">{{ message }}</p>
+        }
+        @if (succes()) {
+          <p class="message-succes" role="status">Profil enregistré.</p>
+        }
+
+        <button mat-flat-button type="submit" [disabled]="enregistrement() || formulaire.pristine">
+          Enregistrer
+        </button>
+      </form>
+    } @else {
+      <p class="message-erreur" role="alert">{{ erreur() }}</p>
+      <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+    }
+  </mat-card-content>
+</mat-card>

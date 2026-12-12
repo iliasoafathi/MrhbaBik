@@ -1,6 +1,9 @@
 spring:
   application:
     name: backend
+  profiles:
+    # Profil « dev » par défaut sur le poste local ; en production : SPRING_PROFILES_ACTIVE=prod.
+    default: dev
   datasource:
     url: jdbc:postgresql://localhost:5432/tourisme
     username: tourisme
@@ -12,3 +15,9 @@ spring:
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+app:
+  jwt:
+    # Obligatoire hors profil dev (>= 32 caractères) : sans JWT_SECRET, le démarrage échoue.
+    secret: ${JWT_SECRET}
+    expiration: 24h

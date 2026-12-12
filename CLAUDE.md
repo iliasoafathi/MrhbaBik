@@ -23,6 +23,12 @@ frontend/  backend/  service-ia/  docs/  docker-compose.yml
 - **Ne jamais lire `docs/*.drawio`** (XML très lourd). Le modèle de domaine est dans
   `.claude/skills/spring-module/reference.md`.
 
+## Hors périmètre (MVP)
+
+- EF-03 Réinitialisation du mot de passe : nécessite l'envoi d'e-mails.
+- Changement de mot de passe depuis le profil.
+- Refresh token : jeton JWT unique valable 24 h, stocké en `localStorage`.
+
 ## Skills du projet (chargés seulement quand utiles)
 
 | Tâche | Skill |

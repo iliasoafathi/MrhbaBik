@@ -10,5 +10,24 @@ services:
     volumes:
       - db-data:/var/lib/postgresql/data
 
+  service-ia:
+    build: ./service-ia
+    environment:
+      SEUIL_VISION: ${SEUIL_VISION:-0.6}
+    ports:
+      # Service interne : accessible depuis ce poste uniquement
+      - "127.0.0.1:8000:8000"
+    volumes:
+      # Cache Hugging Face partagé avec l'exécution locale (HF_HOME=D:/HFCache) : modèles téléchargés une seule fois.
+      # Autre poste : définir HF_CACHE_HOTE dans .env.
+      - ${HF_CACHE_HOTE:-D:/HFCache}:/app/.cache/huggingface
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      # Premier démarrage : téléchargement des modèles (environ 1,7 Go)
+      start_period: 15m
+
 volumes:
   db-data:

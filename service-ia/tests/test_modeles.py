@@ -1,0 +1,71 @@
+"""Vrais modèles, à la demande : pytest -m modeles (télécharge environ 1,7 Go la première fois)."""
+
+import json
+import time
+from concurrent.futures import ThreadPoolExecutor
+
+import pytest
+from fastapi.testclient import TestClient
+
+from app.main import creer_app
+from tests.conftest import image_octets
+from tests.test_api import CANDIDATS
+
+pytestmark = pytest.mark.modeles
+
+
+@pytest.fixture(scope="module")
+def client_reel():
+    with TestClient(creer_app()) as c:
+        yield c
+
+
+def sentiment(client, texte):
+    reponse = client.post("/sentiment", json={"texte": texte})
+    assert reponse.status_code == 200
+    return reponse.json()["sentiment"]
+
+
+@pytest.mark.parametrize(("texte", "attendu"), [
+    ("Magnifique monument, une visite inoubliable !", "POSITIF"),
+    ("Très déçu : sale, bruyant et beaucoup trop cher.", "NEGATIF"),
+    ("Le musée ouvre à 9 heures.", "NEUTRE"),
+    ("Amazing place, I loved every minute of it!", "POSITIF"),
+    ("مكان رائع وجميل جدا", "POSITIF"),
+])
+def test_sentiments_multilingues(client_reel, texte, attendu):
+    assert sentiment(client_reel, texte) == attendu
+
+
+def reconnaitre(client):
+    return client.post("/recognize", files={"image": ("unie.jpg", image_octets(taille=(1024, 768)), "image/jpeg")},
+                       data={"candidats": json.dumps(CANDIDATS)})
+
+
+@pytest.mark.xfail(strict=True, reason="Limite connue : avec la seule classe « ordinary street or building », une image "
+                                        "hors sujet (unie, capture d'écran) peut être prise pour un monument")
+def test_une_image_unie_n_est_pas_un_monument(client_reel):
+    reponse = reconnaitre(client_reel)
+    assert reponse.status_code == 200
+    assert reponse.json()["codeMonument"] is None
+
+
+def test_appels_simultanes(client_reel):
+    textes = ["Magnifique visite !", "Très déçu, trop cher et sale."] * 12
+    with ThreadPoolExecutor(8) as threads:
+        resultats = list(threads.map(lambda t: sentiment(client_reel, t), textes))
+        photos = list(threads.map(lambda _: reconnaitre(client_reel).status_code, range(8)))
+    assert resultats == ["POSITIF", "NEGATIF"] * 12
+    assert photos == [200] * 8
+
+
+def test_temps_de_reponse(client_reel):
+    """ENF-03 : reconnaissance < 2 s ; ENF-04 : sentiment < 1 s (après un premier appel de chauffe)."""
+    for nom, appel, limite in [("recognize", lambda: reconnaitre(client_reel), 2),
+                               ("sentiment", lambda: sentiment(client_reel, "Belle visite, guide passionnant."), 1)]:
+        appel()
+        debut = time.perf_counter()
+        appel()
+        duree = time.perf_counter() - debut
+        print(f"{nom} : {duree * 1000:.0f} ms")
+        assert duree < limite

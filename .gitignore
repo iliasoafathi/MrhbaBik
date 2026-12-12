@@ -8,3 +8,8 @@ __pycache__/
 *.log
 .idea/
 .vscode/
+
+# Évaluation de la reconnaissance : photos personnelles et résultats
+service-ia/evaluation/photos/
+service-ia/evaluation/resultats/
+.pytest_cache/

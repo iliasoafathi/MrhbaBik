@@ -1,0 +1,89 @@
+"""Reconnaissance de monuments par CLIP en zero-shot (aucun entraînement)."""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from threading import Lock
+
+import torch
+from PIL import Image
+
+from app.schemas import Candidat
+
+PROMPT_ORDINAIRE = "a photo of an ordinary street or building"
+
+
+def prompt_monument(candidat: Candidat) -> str:
+    return f"a photo of {candidat.nom} in {candidat.ville}, Morocco"
+
+
+@dataclass(frozen=True)
+class Decision:
+    code_monument: str | None
+    score_confiance: float
+
+
+def decider(probabilites: Sequence[float], codes: Sequence[str], seuil: float) -> Decision:
+    """Règle de décision, séparée du modèle pour être testée.
+
+    probabilites : softmax sur [candidat 1, ..., candidat n, classe ordinaire] (dernier élément).
+    Le score renvoyé est toujours celui du meilleur monument (utile pour calibrer le seuil) ;
+    le code est null si la classe ordinaire l'emporte ou si ce score est sous le seuil.
+    """
+    if len(probabilites) != len(codes) + 1:
+        raise ValueError("une probabilité par candidat, plus la classe ordinaire")
+    monuments = list(probabilites[:-1])
+    meilleur = max(range(len(monuments)), key=monuments.__getitem__)
+    score = float(monuments[meilleur])
+    ordinaire_gagne = probabilites[-1] >= score
+    if ordinaire_gagne or score < seuil:
+        return Decision(None, score)
+    return Decision(codes[meilleur], score)
+
+
+def _vecteur(sortie) -> torch.Tensor:
+    """transformers 5 renvoie un objet de sortie (pooler_output projeté) ; les versions antérieures un tenseur."""
+    return sortie if isinstance(sortie, torch.Tensor) else sortie.pooler_output
+
+
+class ReconnaisseurMonuments:
+    """CLIP chargé une seule fois ; les vecteurs texte des prompts sont mis en cache en mémoire."""
+
+    def __init__(self, modele, processeur, seuil: float):
+        self.modele = modele
+        self.processeur = processeur
+        self.seuil = seuil
+        self._cache_textes: dict[str, torch.Tensor] = {}
+        # Les requêtes arrivent de plusieurs threads ; les tokenizers rapides ne supportent pas les appels simultanés.
+        self._verrou = Lock()
+
+    @classmethod
+    def charger(cls, nom_modele: str, seuil: float) -> "ReconnaisseurMonuments":
+        from transformers import CLIPModel, CLIPProcessor
+
+        modele = CLIPModel.from_pretrained(nom_modele)
+        modele.eval()
+        return cls(modele, CLIPProcessor.from_pretrained(nom_modele), seuil)
+
+    @torch.no_grad()
+    def vecteurs_texte(self, prompts: Sequence[str]) -> torch.Tensor:
+        """Vecteurs normalisés des prompts ; seuls les prompts jamais vus sont encodés."""
+        manquants = [p for p in dict.fromkeys(prompts) if p not in self._cache_textes]
+        if manquants:
+            entrees = self.processeur(text=manquants, return_tensors="pt", padding=True)
+            vecteurs = _vecteur(self.modele.get_text_features(**entrees))
+            vecteurs = vecteurs / vecteurs.norm(dim=-1, keepdim=True)
+            for prompt, vecteur in zip(manquants, vecteurs):
+                self._cache_textes[prompt] = vecteur
+        return torch.stack([self._cache_textes[p] for p in prompts])
+
+    @torch.no_grad()
+    def reconnaitre(self, image: Image.Image, candidats: Sequence[Candidat], seuil: float | None = None) -> Decision:
+        prompts = [prompt_monument(c) for c in candidats] + [PROMPT_ORDINAIRE]
+        with self._verrou:
+            textes = self.vecteurs_texte(prompts)
+            entrees = self.processeur(images=image, return_tensors="pt")
+            vecteur_image = _vecteur(self.modele.get_image_features(**entrees))
+        vecteur_image = vecteur_image / vecteur_image.norm(dim=-1, keepdim=True)
+        logits = self.modele.logit_scale.exp() * vecteur_image @ textes.T
+        probabilites = logits.softmax(dim=-1)[0].tolist()
+        return decider(probabilites, [c.code for c in candidats], self.seuil if seuil is None else seuil)

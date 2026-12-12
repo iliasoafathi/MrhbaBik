@@ -1,0 +1,5 @@
+# Seuls requirements.txt et app/ servent à l'image
+*
+!requirements.txt
+!app
+**/__pycache__

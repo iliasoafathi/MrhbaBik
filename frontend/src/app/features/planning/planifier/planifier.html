@@ -1,0 +1,190 @@
+@if (voyage(); as v) {
+  <app-resultat [voyage]="v" (modifier)="modifier()" />
+} @else {
+  <section class="planifier">
+    <header class="entete">
+      <h1 class="titre-ecran">Planifier mon voyage</h1>
+      <p class="texte-secondaire">Trois étapes, et votre programme jour par jour est prêt.</p>
+    </header>
+
+    <div class="carte">
+      @if (generation()) {
+        <mat-progress-bar mode="indeterminate" />
+      }
+      <mat-stepper [orientation]="ordinateur() ? 'horizontal' : 'vertical'" [linear]="true" #stepper>
+        <!-- Étape 1 : destination et étapes (EF-12) -->
+        <mat-step [stepControl]="destination" label="Destination">
+          <form [formGroup]="destination" class="etape">
+            @if (chargementVilles()) {
+              <div class="squelette" aria-hidden="true"></div>
+            } @else if (erreurVilles(); as message) {
+              <div class="bloc-erreur">
+                <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+                <button mat-stroked-button type="button" (click)="chargerVilles()">Réessayer</button>
+              </div>
+            } @else {
+              <mat-form-field appearance="outline">
+                <mat-label>Ville principale</mat-label>
+                <mat-icon matPrefix aria-hidden="true">location_city</mat-icon>
+                <mat-select formControlName="destinationPrincipaleId">
+                  @for (v of villes(); track v.id) {
+                    <mat-option [value]="v.id">{{ v.nom }}</mat-option>
+                  }
+                </mat-select>
+                <mat-error>Choisissez une ville principale.</mat-error>
+              </mat-form-field>
+
+              <fieldset class="groupe">
+                <legend>Étapes (facultatives), dans l'ordre de visite</legend>
+                <div class="puces multiligne">
+                  @for (v of villesEtapes(); track v.id) {
+                    <button
+                      type="button"
+                      class="puce"
+                      [attr.aria-pressed]="etapeChoisie(v.id)"
+                      (click)="basculerEtape(v.id)"
+                    >
+                      @if (etapeChoisie(v.id)) {
+                        <span class="numero" aria-hidden="true">{{ ordreEtape(v.id) }}</span>
+                      }
+                      {{ v.nom }}
+                    </button>
+                  }
+                </div>
+                @if (nomsEtapes().length) {
+                  <p class="texte-secondaire">Itinéraire : ville principale, puis {{ nomsEtapes().join(', ') }}.</p>
+                }
+              </fieldset>
+            }
+            <div class="actions">
+              <button mat-flat-button matStepperNext type="button">Continuer</button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- Étape 2 : durée (EF-13) -->
+        <mat-step [stepControl]="duree" label="Durée">
+          <form [formGroup]="duree" class="etape">
+            <div class="compteur" role="group" aria-label="Durée du séjour">
+              <button
+                mat-stroked-button
+                type="button"
+                aria-label="Un jour de moins"
+                [disabled]="jours() <= dureeMin()"
+                (click)="changerDuree(-1)"
+              >
+                <mat-icon>remove</mat-icon>
+              </button>
+              <output class="valeur" aria-live="polite">{{ resumeDuree() }}</output>
+              <button
+                mat-stroked-button
+                type="button"
+                aria-label="Un jour de plus"
+                [disabled]="jours() >= dureeMax"
+                (click)="changerDuree(1)"
+              >
+                <mat-icon>add</mat-icon>
+              </button>
+            </div>
+            <p class="texte-secondaire centre">
+              De {{ dureeMin() }} à {{ dureeMax }} jours
+              @if (dureeMin() > 1) {
+                (au moins un jour par ville)
+              }
+            </p>
+            <div class="actions">
+              <button mat-button matStepperPrevious type="button">Retour</button>
+              <button mat-flat-button matStepperNext type="button">Continuer</button>
+            </div>
+          </form>
+        </mat-step>
+
+        <!-- Étape 3 : style (EF-14) -->
+        <mat-step [stepControl]="style" label="Style">
+          <form [formGroup]="style" class="etape" (ngSubmit)="generer()" novalidate>
+            <fieldset class="groupe">
+              <legend>Thématiques (au moins une)</legend>
+              <div class="puces multiligne">
+                @for (t of thematiques; track t.valeur) {
+                  <button
+                    type="button"
+                    class="puce"
+                    [attr.aria-pressed]="thematiqueChoisie(t.valeur)"
+                    (click)="basculerThematique(t.valeur)"
+                  >
+                    <mat-icon aria-hidden="true">{{ t.icone }}</mat-icon>
+                    {{ t.libelle }}
+                  </button>
+                }
+              </div>
+              @if (style.controls.thematiques.touched && style.controls.thematiques.invalid) {
+                <p class="message erreur" role="alert">
+                  <mat-icon aria-hidden="true">error</mat-icon>Choisissez au moins une thématique.
+                </p>
+              }
+            </fieldset>
+
+            <fieldset class="groupe">
+              <legend>Compagnons de voyage</legend>
+              <div class="puces multiligne">
+                @for (c of compagnons; track c.valeur) {
+                  <button
+                    type="button"
+                    class="puce"
+                    [attr.aria-pressed]="style.controls.compagnons.value === c.valeur"
+                    (click)="style.controls.compagnons.setValue(c.valeur)"
+                  >
+                    <mat-icon aria-hidden="true">{{ c.icone }}</mat-icon>
+                    {{ c.libelle }}
+                  </button>
+                }
+              </div>
+            </fieldset>
+
+            <div class="ligne">
+              <mat-form-field appearance="outline">
+                <mat-label>Standing</mat-label>
+                <mat-select formControlName="standing">
+                  @for (s of standings; track s.valeur) {
+                    <mat-option [value]="s.valeur">{{ s.libelle }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Devise</mat-label>
+                <mat-select formControlName="devise">
+                  @for (d of devises; track d) {
+                    <mat-option [value]="d">{{ d }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Budget global du séjour</mat-label>
+              <mat-icon matPrefix aria-hidden="true">payments</mat-icon>
+              <input matInput type="number" inputmode="decimal" min="1" formControlName="budgetGlobal" />
+              <span matTextSuffix>{{ style.controls.devise.value }}</span>
+              <mat-hint>Dans la devise choisie, pour tout le séjour.</mat-hint>
+              @if (style.controls.budgetGlobal.hasError('required')) {
+                <mat-error>Le budget est obligatoire.</mat-error>
+              } @else if (style.controls.budgetGlobal.hasError('min')) {
+                <mat-error>Le budget doit être positif.</mat-error>
+              }
+            </mat-form-field>
+
+            @if (erreur(); as message) {
+              <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+            }
+
+            <div class="actions">
+              <button mat-button matStepperPrevious type="button">Retour</button>
+              <button mat-flat-button type="submit" [disabled]="generation()">Générer mon itinéraire</button>
+            </div>
+          </form>
+        </mat-step>
+      </mat-stepper>
+    </div>
+  </section>
+}

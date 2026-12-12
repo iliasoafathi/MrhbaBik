@@ -7,9 +7,9 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { map } from 'rxjs';
 import { AuthService } from './core/auth/auth.service';
+import { SEUIL_ORDINATEUR } from './core/mise-en-page';
 
-/** Seuil au-delà duquel la barre du bas devient une barre latérale. */
-export const SEUIL_ORDINATEUR = '(min-width: 840px)';
+export { SEUIL_ORDINATEUR };
 
 export interface EntreeNavigation {
   libelle: string;

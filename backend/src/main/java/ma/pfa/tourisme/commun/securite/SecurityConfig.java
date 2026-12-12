@@ -34,7 +34,7 @@ public class SecurityConfig {
 
     /**
      * Consultations ouvertes aux visiteurs, en lecture seule (GET).
-     * Modules suivants : ajouter ici lieux, catalogue, avis, génération d'itinéraire.
+     * Modules suivants : ajouter ici lieux, catalogue, avis.
      */
     private static final String[] CONSULTATIONS_PUBLIQUES = {
             // M1 Tableau de bord (EF-06 à EF-11)
@@ -42,6 +42,13 @@ public class SecurityConfig {
             "/api/services-voyageurs",
             "/api/numeros-urgence",
             "/api/evenements", "/api/evenements/*",
+            // M2 Planning
+            "/api/villes",
+    };
+
+    /** Actions publiques en POST : calculs sans écriture en base. */
+    private static final String[] CALCULS_PUBLICS = {
+            "/api/voyages/generer", // EF-15 : un visiteur génère un itinéraire sans le sauvegarder
     };
 
     @Bean
@@ -56,6 +63,7 @@ public class SecurityConfig {
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(ROUTES_PUBLIQUES).permitAll()
                         .requestMatchers(HttpMethod.GET, CONSULTATIONS_PUBLIQUES).permitAll()
+                        .requestMatchers(HttpMethod.POST, CALCULS_PUBLICS).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, rep, ex) -> ecrireErreur(rep,

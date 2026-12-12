@@ -51,6 +51,11 @@ public class JourItineraire {
     @OrderBy("ordre ASC")
     private List<ActiviteProgrammee> activites = new ArrayList<>();
 
+    /** Somme des coûts estimés des activités du jour. */
+    public double calculerCoutJour() {
+        return activites.stream().mapToDouble(ActiviteProgrammee::getCoutEstime).sum();
+    }
+
     public void ajouterActivite(ActiviteProgrammee activite) {
         activite.setJour(this);
         activites.add(activite);

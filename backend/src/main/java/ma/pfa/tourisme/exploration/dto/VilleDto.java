@@ -1,4 +1,4 @@
-package ma.pfa.tourisme.tableaubord.dto;
+package ma.pfa.tourisme.exploration.dto;
 
 public record VilleDto(Long id, String nom, String region) {
 }

@@ -14,7 +14,7 @@ import ma.pfa.tourisme.commun.securite.SecurityConfig;
 import ma.pfa.tourisme.commun.securite.UtilisateurDetailsService;
 import ma.pfa.tourisme.tableaubord.dto.MeteoDto;
 import ma.pfa.tourisme.tableaubord.dto.TableauDeBordDto;
-import ma.pfa.tourisme.tableaubord.dto.VilleDto;
+import ma.pfa.tourisme.exploration.dto.VilleDto;
 import ma.pfa.tourisme.tableaubord.service.EvenementService;
 import ma.pfa.tourisme.tableaubord.service.NumeroUrgenceService;
 import ma.pfa.tourisme.tableaubord.service.ServiceVoyageurService;

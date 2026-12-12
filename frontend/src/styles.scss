@@ -358,3 +358,44 @@ h3 {
     background-position: -100% 0;
   }
 }
+
+// Puces de filtre : pilule ; sélectionnée = fond sarcelle, texte blanc
+.puces {
+  display: flex;
+  gap: var(--espace-1);
+  overflow-x: auto;
+  padding-bottom: var(--espace-1);
+}
+
+.puce {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-1);
+  flex-shrink: 0;
+  min-height: 48px; // zone cliquable ≥ 44 px
+  padding: 0 var(--espace-2);
+  border: 1px solid var(--bordure);
+  border-radius: var(--rayon-pilule);
+  background: var(--surface);
+  color: var(--texte);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--transition),
+    color var(--transition);
+
+  &[aria-pressed='true'],
+  &[aria-checked='true'] {
+    background: var(--c-sarcelle);
+    border-color: var(--c-sarcelle);
+    color: var(--c-blanc);
+  }
+}
+
+.puces.multiligne {
+  flex-wrap: wrap;
+  overflow: visible;
+  padding-bottom: 0;
+}

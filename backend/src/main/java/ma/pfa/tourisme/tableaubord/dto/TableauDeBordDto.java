@@ -1,5 +1,6 @@
 package ma.pfa.tourisme.tableaubord.dto;
 
+import ma.pfa.tourisme.exploration.dto.VilleDto;
 import java.util.List;
 
 /**

@@ -8,7 +8,7 @@ import ma.pfa.tourisme.exploration.entity.EvenementCulturel;
 import ma.pfa.tourisme.exploration.repository.EvenementCulturelRepository;
 import ma.pfa.tourisme.tableaubord.dto.EvenementDto;
 import ma.pfa.tourisme.tableaubord.dto.EvenementResumeDto;
-import ma.pfa.tourisme.tableaubord.dto.VilleDto;
+import ma.pfa.tourisme.exploration.dto.VilleDto;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;

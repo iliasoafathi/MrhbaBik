@@ -1,0 +1,108 @@
+@let v = voyage();
+<article class="resultat">
+  <header class="hero">
+    <h1 class="titre-ecran">{{ v.titre }}</h1>
+  </header>
+  <p class="resume texte-secondaire">{{ resume() }}</p>
+
+  <!-- Budget (EF-16) -->
+  <section class="carte budget" aria-labelledby="titre-budget">
+    <h2 id="titre-budget" class="titre-section">Budget</h2>
+    <div class="montants">
+      <p>
+        <span class="texte-secondaire">Budget global</span>
+        <strong class="grand">{{ v.budget.budgetGlobal | number: '1.0-0' }} {{ v.budget.devise }}</strong>
+      </p>
+      <p>
+        <span class="texte-secondaire">Par jour</span>
+        <strong class="grand">{{ v.budget.budgetJournalier | number: '1.0-0' }} {{ v.budget.devise }}</strong>
+      </p>
+    </div>
+    <div class="barre" aria-hidden="true">
+      @for (p of v.budget.repartition; track p.poste) {
+        <span [class]="'segment ' + p.poste" [style.flex-grow]="p.part"></span>
+      }
+    </div>
+    <ul class="legende">
+      @for (p of v.budget.repartition; track p.poste) {
+        <li>
+          <span [class]="'pastille ' + p.poste" aria-hidden="true"></span>
+          <span>{{ postes[p.poste] }}</span>
+          <strong>{{ p.part * 100 | number: '1.0-0' }} % · {{ p.montant | number: '1.0-0' }} {{ v.budget.devise }}</strong>
+        </li>
+      }
+    </ul>
+    <p class="texte-secondaire note">
+      Coûts estimés à partir de votre budget : la restauration est répartie entre les repas, les transports et
+      visites entre les visites.
+    </p>
+  </section>
+
+  <!-- Programme jour par jour (EF-15) -->
+  <section class="section" aria-labelledby="titre-programme">
+    <h2 id="titre-programme" class="titre-section">Programme jour par jour</h2>
+    @for (j of v.jours; track j.numeroJour) {
+      <article class="carte jour">
+        <header class="entete-jour">
+          <h3>{{ j.titre }}</h3>
+          <span class="texte-secondaire">≈ {{ j.coutJour | number: '1.0-0' }} {{ v.budget.devise }} hors hébergement</span>
+        </header>
+        <ol class="creneaux">
+          @for (a of j.activites; track a.ordre) {
+            <li [class.libre]="a.libre">
+              <span class="icone-accent" aria-hidden="true"><mat-icon>{{ icone(a.creneau) }}</mat-icon></span>
+              <div class="activite">
+                <span class="creneau texte-secondaire">
+                  {{ a.creneau }}
+                  @if (a.libre) {
+                    <span class="badge-libre">Libre</span>
+                  }
+                </span>
+                <span class="description">{{ a.description }}</span>
+                @if (a.lieu; as l) {
+                  @if (l.adresse) {
+                    <span class="texte-secondaire">{{ l.adresse }}</span>
+                  }
+                  @if (l.horaires) {
+                    <span class="texte-secondaire">Horaires : {{ l.horaires }}</span>
+                  }
+                }
+              </div>
+              @if (a.coutEstime > 0) {
+                <span class="cout">{{ a.coutEstime | number: '1.0-0' }} {{ v.budget.devise }}</span>
+              }
+            </li>
+          }
+        </ol>
+      </article>
+    }
+  </section>
+
+  <!-- Plats emblématiques (EF-17) -->
+  @if (v.plats.length) {
+    <section class="section" aria-labelledby="titre-plats">
+      <h2 id="titre-plats" class="titre-section">À goûter dans la région</h2>
+      <div class="grille-cartes">
+        @for (p of v.plats; track p.id) {
+          <article class="carte plat">
+            <span class="icone-accent" aria-hidden="true"><mat-icon>ramen_dining</mat-icon></span>
+            <div>
+              <h3>{{ p.nom }}</h3>
+              <p class="texte-secondaire">{{ p.ville }}</p>
+              @if (p.description) {
+                <p>{{ p.description }}</p>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <div class="actions">
+    <button mat-stroked-button type="button" (click)="modifier.emit()">
+      <mat-icon>tune</mat-icon>
+      Modifier mes critères
+    </button>
+  </div>
+</article>

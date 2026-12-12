@@ -29,6 +29,6 @@ carte bancaire. Chaque client vit dans `commun/externe/` (une classe par API).
 Un seul bean partagé avec un limiteur à 1 requête/s (ex. `Semaphore` + délai, ou Bucket4j) ; les appels
 excédentaires attendent ou sont servis depuis le cache.
 
-## Partenaires (KKday, KiwiTaxi, GetTransfer, Airalo)
+## Partenaires (KKday, KiwiTaxi, GetTransfer, Airalo, SafetyWing, DiscoverCars)
 
 Pas d'API : simples liens stockés en base (`Activite.lienReservation`, `ServiceVoyageur.lienExterne`).

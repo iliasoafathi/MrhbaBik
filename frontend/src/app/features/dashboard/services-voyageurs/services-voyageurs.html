@@ -1,0 +1,53 @@
+<section class="section" aria-labelledby="titre-services">
+  <div class="entete-section">
+    <h2 id="titre-services" class="titre-section">Services voyageurs</h2>
+    <p class="texte-secondaire">Réservation sur le site du partenaire.</p>
+  </div>
+
+  <div class="puces" role="group" aria-label="Filtrer par type de service">
+    <button type="button" class="puce" [attr.aria-pressed]="filtre() === null" (click)="filtre.set(null)">
+      Tous
+    </button>
+    @for (t of types; track t.type) {
+      <button type="button" class="puce" [attr.aria-pressed]="filtre() === t.type" (click)="filtre.set(t.type)">
+        {{ t.libelle }}
+      </button>
+    }
+  </div>
+
+  @if (chargement()) {
+    <div class="grille-cartes" aria-hidden="true">
+      <div class="squelette"></div>
+      <div class="squelette"></div>
+    </div>
+  } @else if (erreur(); as message) {
+    <div class="bloc-erreur">
+      <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+      <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+    </div>
+  } @else {
+    <div class="grille-cartes">
+      @for (s of servicesAffiches(); track s.id) {
+        <article class="carte service">
+          <span class="icone-accent" aria-hidden="true"><mat-icon>{{ icone(s.type) }}</mat-icon></span>
+          <div class="texte">
+            <h3>{{ s.nom }}</h3>
+            <p class="texte-secondaire">Proposé par {{ s.partenaire }}</p>
+          </div>
+          <a
+            mat-stroked-button
+            [href]="s.lienExterne"
+            target="_blank"
+            rel="noopener noreferrer"
+            [attr.aria-label]="'Voir l\'offre ' + s.nom + ' chez ' + s.partenaire + ' (nouvel onglet)'"
+          >
+            Voir l'offre
+            <mat-icon iconPositionEnd aria-hidden="true">open_in_new</mat-icon>
+          </a>
+        </article>
+      } @empty {
+        <p class="texte-secondaire">Aucun service pour ce type.</p>
+      }
+    </div>
+  }
+</section>

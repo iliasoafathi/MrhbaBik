@@ -255,3 +255,106 @@ h3 {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+// Sections d'écran (tableau de bord et suivants)
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+.entete-section {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--espace-2);
+  flex-wrap: wrap;
+
+  p {
+    margin: 0;
+  }
+}
+
+.grille-cartes {
+  display: grid;
+  gap: var(--espace-2);
+  grid-template-columns: 1fr;
+
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+// Carte interactive : élévation au survol
+.carte-interactive {
+  transition:
+    box-shadow var(--transition),
+    transform var(--transition);
+
+  &:hover {
+    box-shadow: var(--ombre-2);
+    transform: translateY(-2px);
+  }
+}
+
+// Icône d'accent dans une pastille menthe
+.icone-accent {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--rayon-m);
+  background: var(--fond);
+
+  .mat-icon {
+    color: var(--c-sable);
+  }
+}
+
+// Encart conseil / information : fond crème, icône sable, texte forêt
+.encart-conseil {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-1);
+  padding: var(--espace-2);
+  border-radius: var(--rayon-m);
+  background: var(--c-creme);
+  color: var(--texte);
+  margin: 0;
+
+  .mat-icon {
+    flex-shrink: 0;
+    color: var(--c-sable-action);
+  }
+}
+
+// Bloc d'erreur d'une section : message + bouton Réessayer
+.bloc-erreur {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-1);
+}
+
+// Chargement : squelettes menthe animés
+.squelette {
+  border-radius: var(--rayon-m);
+  background: linear-gradient(90deg, var(--bordure) 0%, var(--surface) 50%, var(--bordure) 100%);
+  background-size: 200% 100%;
+  animation: reflet 1.2s ease-in-out infinite;
+  min-height: 96px;
+}
+
+@keyframes reflet {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}

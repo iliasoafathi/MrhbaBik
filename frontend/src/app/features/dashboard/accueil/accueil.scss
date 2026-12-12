@@ -1,0 +1,93 @@
+.accueil {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-4);
+}
+
+// Bandeau héros : dégradé crème vers sable, salutation en forêt gras ≥ 24 px
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+  padding: var(--espace-3);
+  border-radius: var(--rayon-l);
+  background: var(--degrade-hero);
+  box-shadow: var(--ombre-1);
+
+  @media (min-width: 840px) {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--espace-4);
+  }
+}
+
+.salutation {
+  font-size: 28px;
+  line-height: 36px;
+  font-weight: 700;
+  color: var(--c-foret);
+
+  @media (min-width: 840px) {
+    font-size: 36px;
+    line-height: 48px;
+  }
+}
+
+.carte-meteo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+
+  @media (min-width: 840px) {
+    min-width: 320px;
+  }
+
+  p {
+    margin: 0;
+  }
+}
+
+.lieu {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-1);
+
+  .mat-icon {
+    color: var(--c-sable);
+  }
+}
+
+.meteo {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+}
+
+.icone-meteo {
+  width: 48px;
+  height: 48px;
+  font-size: 48px;
+  color: var(--c-sable);
+}
+
+.temperature {
+  font-size: 36px;
+  line-height: 48px;
+  font-weight: 700;
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+}
+
+.attribution {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--texte-doux);
+
+  a {
+    color: var(--c-sarcelle);
+  }
+}

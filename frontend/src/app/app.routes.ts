@@ -1,12 +1,12 @@
 import { Routes } from '@angular/router';
 import { COMPTE_ROUTES } from './features/compte/compte.routes';
+import { DASHBOARD_ROUTES } from './features/dashboard/dashboard.routes';
 import { DonneesBientot } from './shared/bientot/bientot';
 
 const bientot = () => import('./shared/bientot/bientot').then((m) => m.Bientot);
 
 export const routes: Routes = [
-  // Provisoire : l'accueil deviendra le tableau de bord (public) avec le module M1.
-  { path: '', pathMatch: 'full', redirectTo: 'profil' },
+  ...DASHBOARD_ROUTES,
   ...COMPTE_ROUTES,
   // Provisoire : écrans « Bientôt disponible » en attendant les modules M2 à M4.
   {

@@ -1,0 +1,77 @@
+<div class="accueil">
+  <section class="hero" aria-labelledby="titre-accueil">
+    <h1 id="titre-accueil" class="salutation">{{ salutation() }}</h1>
+
+    <div class="carte-meteo carte" aria-live="polite">
+      @if (chargement()) {
+        <div class="squelette" aria-hidden="true"></div>
+        <p class="visuellement-cache" role="status">Chargement de la météo…</p>
+      } @else if (tableau(); as t) {
+        <p class="lieu texte-secondaire">
+          <mat-icon aria-hidden="true">location_on</mat-icon>
+          @if (t.positionParDefaut) {
+            {{ t.ville.nom }} (ville par défaut)
+          } @else if (t.distanceKm !== null && t.distanceKm > distanceProche) {
+            Ville la plus proche : {{ t.ville.nom }}, à {{ t.distanceKm | number: '1.0-0' }} km
+          } @else {
+            Près de {{ t.ville.nom }}
+          }
+        </p>
+
+        @if (t.meteo.disponible) {
+          <div class="meteo">
+            <mat-icon class="icone-meteo" aria-hidden="true">{{ t.meteo.icone }}</mat-icon>
+            <span class="temperature">{{ t.meteo.temperature | number: '1.0-0' }} °C</span>
+            <span class="details">
+              <strong>{{ t.meteo.libelle }}</strong>
+              <span class="texte-secondaire">Vent {{ t.meteo.vent | number: '1.0-0' }} km/h</span>
+            </span>
+          </div>
+        } @else {
+          <p class="encart-conseil">
+            <mat-icon aria-hidden="true">cloud_off</mat-icon>
+            Météo momentanément indisponible. Le reste du tableau de bord reste accessible.
+          </p>
+        }
+
+        <p class="attribution">
+          Météo :
+          <a [href]="t.meteo.sourceUrl" target="_blank" rel="noopener noreferrer">{{ t.meteo.source }}</a>
+        </p>
+      } @else {
+        <div class="bloc-erreur">
+          <p class="message erreur" role="alert">
+            <mat-icon aria-hidden="true">error</mat-icon>{{ erreur() }}
+          </p>
+          <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+        </div>
+      }
+    </div>
+  </section>
+
+  @if (etatPosition() === 'refusee' || etatPosition() === 'indisponible') {
+    <p class="encart-conseil" role="status">
+      <mat-icon aria-hidden="true">location_off</mat-icon>
+      @if (etatPosition() === 'refusee') {
+        Localisation refusée : nous affichons une ville par défaut. Autorisez la localisation dans votre
+        navigateur pour des informations près de vous.
+      } @else {
+        Position introuvable pour le moment : nous affichons une ville par défaut.
+      }
+    </p>
+  }
+
+  @if (chargement()) {
+    <div class="grille-cartes" aria-hidden="true">
+      <div class="squelette"></div>
+      <div class="squelette"></div>
+      <div class="squelette"></div>
+    </div>
+  } @else if (tableau(); as t) {
+    <app-suggestions [raison]="t.raisonSuggestions" [suggestions]="t.suggestions" />
+  }
+
+  <app-services-voyageurs />
+  <app-urgences [villeId]="villeUrgences()" />
+  <app-actualites />
+</div>

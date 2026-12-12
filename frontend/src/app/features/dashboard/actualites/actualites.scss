@@ -1,0 +1,48 @@
+.evenement {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  color: var(--texte);
+  text-decoration: none;
+}
+
+// Date : badge crème, texte forêt
+.date {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 64px;
+  border-radius: var(--rayon-m);
+  background: var(--c-creme);
+  color: var(--c-foret);
+}
+
+.jour {
+  font-size: 24px;
+  line-height: 32px;
+  font-weight: 700;
+}
+
+.mois {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.texte {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.chevron {
+  color: var(--c-sable);
+}
+
+.plus {
+  align-self: center;
+}

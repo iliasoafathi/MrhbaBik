@@ -5,6 +5,7 @@ import java.io.IOException;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -29,8 +30,18 @@ public class SecurityConfig {
             "/api/auth/**",
             "/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**",
             "/error",
-            // Modules suivants : ajouter ici les consultations ouvertes aux visiteurs
-            // (tableau de bord, lieux, catalogue, avis, génération d'itinéraire).
+    };
+
+    /**
+     * Consultations ouvertes aux visiteurs, en lecture seule (GET).
+     * Modules suivants : ajouter ici lieux, catalogue, avis, génération d'itinéraire.
+     */
+    private static final String[] CONSULTATIONS_PUBLIQUES = {
+            // M1 Tableau de bord (EF-06 à EF-11)
+            "/api/tableau-de-bord",
+            "/api/services-voyageurs",
+            "/api/numeros-urgence",
+            "/api/evenements", "/api/evenements/*",
     };
 
     @Bean
@@ -44,6 +55,7 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(a -> a
                         .requestMatchers(ROUTES_PUBLIQUES).permitAll()
+                        .requestMatchers(HttpMethod.GET, CONSULTATIONS_PUBLIQUES).permitAll()
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, rep, ex) -> ecrireErreur(rep,

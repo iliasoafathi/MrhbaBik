@@ -1,0 +1,77 @@
+.detail {
+  max-width: 720px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-3);
+}
+
+.retour {
+  align-self: flex-start;
+}
+
+// Bandeau : dégradé crème vers sable, titre forêt gras
+.entete-evenement {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-2);
+  padding: var(--espace-3);
+  border-radius: var(--rayon-l);
+  background: var(--degrade-hero);
+  box-shadow: var(--ombre-1);
+}
+
+.pastille {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: var(--rayon-m);
+  background: var(--surface);
+
+  .mat-icon {
+    color: var(--c-sable-action);
+  }
+}
+
+.infos {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+
+  p {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--espace-1);
+    margin: 0;
+  }
+
+  .mat-icon {
+    flex-shrink: 0;
+    color: var(--c-sable);
+  }
+}
+
+.infos .description {
+  display: block;
+  padding-top: var(--espace-2);
+  border-top: 1px solid var(--bordure);
+}
+
+.etat-vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.squelette.entete {
+  height: 160px;
+  border-radius: var(--rayon-l);
+}

@@ -1,0 +1,101 @@
+.entete-profil {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  padding: var(--espace-3);
+  border-radius: var(--rayon-l);
+  background: var(--degrade-hero);
+  box-shadow: var(--ombre-1);
+
+  h1,
+  p {
+    margin: 0;
+    color: var(--c-blanc);
+  }
+
+  .texte-secondaire {
+    color: var(--c-blanc);
+  }
+}
+
+.avatar {
+  flex-shrink: 0;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--c-creme);
+  color: var(--c-foret);
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.entete-profil .infos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1);
+  margin-top: var(--espace-1);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-1);
+  min-height: 32px;
+  padding: 0 var(--espace-2);
+  border-radius: var(--rayon-pilule);
+  background: var(--c-creme);
+  color: var(--c-foret);
+  font-size: 14px;
+  font-weight: 600;
+
+  .mat-icon {
+    width: 18px;
+    height: 18px;
+    font-size: 18px;
+    color: var(--c-sable-texte);
+  }
+}
+
+.titre-section {
+  margin: var(--espace-1) 0 var(--espace-2);
+}
+
+.deconnexion {
+  align-self: center;
+}
+
+.etat-erreur {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-2);
+}
+
+// Chargement : squelettes menthe animés
+.squelette {
+  border-radius: var(--rayon-l);
+  background: linear-gradient(90deg, var(--bordure) 0%, var(--surface) 50%, var(--bordure) 100%);
+  background-size: 200% 100%;
+  animation: reflet 1.2s ease-in-out infinite;
+
+  &.entete {
+    height: 112px;
+  }
+
+  &.bloc {
+    height: 320px;
+    border-radius: var(--rayon-m);
+  }
+}
+
+@keyframes reflet {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}

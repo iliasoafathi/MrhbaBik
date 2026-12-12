@@ -1,25 +1,177 @@
-.barre {
-  position: sticky;
-  top: 0;
-  z-index: 10;
-  gap: 0.25rem;
-  padding-inline: 0.5rem;
+// Coquille : mobile d'abord (en-tête + barre du bas), barre latérale à partir de 840 px.
+
+.coquille {
+  min-height: 100%;
 }
 
 .marque {
-  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espace-1);
+  color: var(--c-foret);
   text-decoration: none;
-  font: var(--mat-sys-title-large);
+  font-size: 20px;
+  line-height: 28px;
+  font-weight: 700;
+
+  .mat-icon {
+    color: var(--c-sable);
+  }
 }
 
-.espace {
-  flex: 1;
-}
-
-.actif {
-  text-decoration: underline;
+.entete {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  height: 56px;
+  padding: 0 var(--espace-2);
+  background: var(--fond);
 }
 
 .contenu {
-  padding: 1rem;
+  padding: var(--espace-2) var(--espace-2)
+    calc(var(--hauteur-barre-bas) + var(--espace-3) + env(safe-area-inset-bottom));
+}
+
+.navigation ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+}
+
+.navigation li {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+}
+
+// Barre du bas (mobile)
+.navigation {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: 10;
+  height: var(--hauteur-barre-bas);
+  padding-bottom: env(safe-area-inset-bottom);
+  background: var(--surface);
+  box-shadow: var(--ombre-2);
+  border-radius: var(--rayon-l) var(--rayon-l) 0 0;
+
+  ul {
+    height: 100%;
+    align-items: center;
+  }
+}
+
+.entree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  min-width: 48px;
+  min-height: 48px;
+  color: var(--texte-doux);
+  text-decoration: none;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  transition: color var(--transition);
+
+  .indicateur {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 32px;
+    border-radius: var(--rayon-pilule);
+    transition: background-color var(--transition);
+  }
+
+  &:hover .indicateur {
+    background: var(--fond);
+  }
+
+  &.active {
+    color: var(--c-sarcelle);
+
+    .indicateur {
+      background: var(--fond);
+    }
+
+    .mat-icon {
+      font-variation-settings: 'FILL' 1;
+    }
+  }
+
+  // Scanner : bouton central rond, sarcelle, surélevé
+  &.principale {
+    .indicateur {
+      width: 56px;
+      height: 56px;
+      margin-top: calc(-1 * var(--espace-3));
+      border-radius: 50%;
+      background: var(--degrade-hero);
+      color: var(--c-blanc);
+      box-shadow: var(--ombre-2);
+      transition: transform var(--transition);
+    }
+
+    &:hover .indicateur {
+      transform: translateY(-2px);
+    }
+
+    &.active .indicateur {
+      outline: 2px solid var(--c-sable);
+      outline-offset: 2px;
+    }
+  }
+}
+
+// Barre latérale (ordinateur)
+.ordinateur {
+  display: flex;
+
+  .navigation {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    width: var(--largeur-barre-laterale);
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--espace-3);
+    padding: var(--espace-3) 0;
+    border-radius: 0 var(--rayon-l) var(--rayon-l) 0;
+
+    ul {
+      flex-direction: column;
+      gap: var(--espace-2);
+      height: auto;
+    }
+
+    .marque .mat-icon {
+      width: 32px;
+      height: 32px;
+      font-size: 32px;
+    }
+  }
+
+  .entree.principale .indicateur {
+    margin-top: 0;
+  }
+
+  .deconnexion {
+    margin-top: auto;
+    color: var(--texte-doux);
+  }
+
+  .contenu {
+    flex: 1;
+    min-width: 0;
+    max-width: var(--largeur-max);
+    margin: 0 auto;
+    padding: var(--espace-4) var(--espace-3);
+  }
 }

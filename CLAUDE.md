@@ -35,6 +35,7 @@ frontend/  backend/  service-ia/  docs/  docker-compose.yml
 |---|---|
 | Entité, DTO, repository, service, contrôleur Spring | `spring-module` |
 | Feature ou écran Angular | `angular-feature` |
+| Écran, style ou thème | `design-ui` |
 | Migration de base, données de test | `flyway-migration` |
 | Micro-service IA (CLIP, sentiments) | `service-ia` |
 | Appel à Open-Meteo, Nominatim, Frankfurter | `api-externe` |

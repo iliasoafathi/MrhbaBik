@@ -1,0 +1,25 @@
+.barre {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  gap: 0.25rem;
+  padding-inline: 0.5rem;
+}
+
+.marque {
+  color: inherit;
+  text-decoration: none;
+  font: var(--mat-sys-title-large);
+}
+
+.espace {
+  flex: 1;
+}
+
+.actif {
+  text-decoration: underline;
+}
+
+.contenu {
+  padding: 1rem;
+}

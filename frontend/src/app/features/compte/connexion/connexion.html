@@ -1,0 +1,41 @@
+<mat-card class="carte-formulaire">
+  @if (enCours()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <mat-card-header>
+    <mat-card-title>Connexion</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    <form [formGroup]="formulaire" (ngSubmit)="valider()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>Email</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="email" />
+        @if (formulaire.controls.email.hasError('required')) {
+          <mat-error>L'email est obligatoire.</mat-error>
+        } @else if (formulaire.controls.email.hasError('email')) {
+          <mat-error>Email invalide.</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Mot de passe</mat-label>
+        <input matInput type="password" formControlName="motDePasse" autocomplete="current-password" />
+        @if (formulaire.controls.motDePasse.hasError('required')) {
+          <mat-error>Le mot de passe est obligatoire.</mat-error>
+        }
+      </mat-form-field>
+
+      @if (erreur(); as message) {
+        <p class="message-erreur" role="alert">{{ message }}</p>
+      }
+
+      <button mat-flat-button type="submit" [disabled]="enCours()">Se connecter</button>
+    </form>
+  </mat-card-content>
+
+  <mat-card-actions>
+    <span>Pas encore de compte ?</span>
+    <a mat-button routerLink="/inscription">Créer un compte</a>
+  </mat-card-actions>
+</mat-card>

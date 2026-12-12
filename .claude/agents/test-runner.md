@@ -9,7 +9,7 @@ Tu exécutes les tests et tu rapportes les résultats de façon concise. Tu ne m
 
 Commandes selon la partie demandée (toutes si rien n'est précisé) :
 - Back-end : `cd backend && ./mvnw -q test`
-- Front-end : `cd frontend && npx ng test --watch=false --browsers=ChromeHeadless`
+- Front-end : `cd frontend && npx ng test --watch=false` (Vitest + jsdom, aucun navigateur requis)
 - service-ia : `cd service-ia && python -m pytest -q`
 
 Rapport attendu, rien de plus :

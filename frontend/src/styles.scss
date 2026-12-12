@@ -37,3 +37,45 @@ body {
   height: 100%;
 }
 /* You can add global styles to this file, and also import other style files */
+
+// Formulaires de compte (connexion, inscription, profil) : mobile d'abord.
+.carte-formulaire {
+  max-width: 32rem;
+  margin: 1rem auto;
+
+  form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .ligne {
+    display: flex;
+    flex-direction: column;
+
+    @media (min-width: 600px) {
+      flex-direction: row;
+      gap: 1rem;
+
+      > * {
+        flex: 1;
+      }
+    }
+  }
+
+  mat-card-actions {
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    padding-inline: 1rem;
+  }
+}
+
+.message-erreur {
+  color: var(--mat-sys-error);
+  margin: 0 0 0.75rem;
+}
+
+.message-succes {
+  color: var(--mat-sys-primary);
+  margin: 0 0 0.75rem;
+}

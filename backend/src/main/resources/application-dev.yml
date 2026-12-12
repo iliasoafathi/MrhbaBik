@@ -1,0 +1,5 @@
+# Profil de développement local (actif par défaut, voir application.yml).
+app:
+  jwt:
+    # Secret connu de tous : jamais en dehors du poste de développement.
+    secret: ${JWT_SECRET:dev-secret-a-remplacer-hors-poste-local-32+}

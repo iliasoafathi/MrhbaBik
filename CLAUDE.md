@@ -23,6 +23,8 @@ frontend/  backend/  service-ia/  docs/  docker-compose.yml
 - Un seul micro-service IA ; aucune dépendance payante, aucune API demandant une carte bancaire.
 - **Ne jamais lire `docs/*.drawio`** (XML très lourd). Le modèle de domaine est dans
   `.claude/skills/spring-module/reference.md`.
+- Tout changement du modèle de domaine (classe, attribut, type, cardinalité, relation, énumération, opération) est noté
+  **dans la même tâche** dans `docs/ecarts-conception.md` et dans `reference.md`. L'utilisateur met à jour le draw.io.
 
 ## Hors périmètre (MVP)
 

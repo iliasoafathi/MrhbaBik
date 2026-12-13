@@ -28,4 +28,8 @@ public class Monument extends Lieu {
     /** Code renvoyé par service-ia lors de la reconnaissance. */
     @Column(name = "code_api_vision", nullable = false, unique = true, length = 50)
     private String codeApiVision;
+
+    /** Nom envoyé à service-ia, qui reconnaît mieux les noms anglais ; facultatif, jamais affiché. */
+    @Column(name = "nom_anglais", length = 150)
+    private String nomAnglais;
 }

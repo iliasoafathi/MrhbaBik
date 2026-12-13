@@ -42,15 +42,16 @@ Déposer les photos dans `evaluation/photos/` (codes dans `evaluation/monuments.
 Puis, service démarré :
 
 ```powershell
-.venv\Scripts\python evaluation/evaluer_reconnaissance.py
+.venv\Scripts\python evaluation/evaluer_reconnaissance.py         # candidats : toute la ville
+.venv\Scripts\python evaluation/evaluer_reconnaissance.py --gps   # candidats : moins de 1 km, comme l'application
 ```
 
-Le résumé compare plusieurs seuils ; le détail est dans `evaluation/resultats/reconnaissance.csv`. Photos et
-résultats ne sont pas commités.
+Le résumé compare plusieurs seuils ; le détail est dans `evaluation/resultats/`. Photos et résultats ne sont pas
+commités. Jeux de photos et résultats obtenus : [evaluation/README.md](evaluation/README.md).
 
 ## Classes négatives
 
 La photo est comparée aux monuments candidats et aux classes de `CLASSES_NEGATIVES` (`app/config.py`) : rue ou bâtiment
-ordinaire, portrait sans bâtiment, pièce moderne, nourriture, capture d'écran, image vide. Si l'une d'elles l'emporte,
-`codeMonument` est null. Les garder étroites : un selfie devant un monument ou l'intérieur d'une médersa doivent rester
-reconnus. Après une modification, relancer les tests `modeles` et l'évaluation.
+ordinaire, portrait sans bâtiment, pièce moderne, nourriture, paysage naturel, capture d'écran, image vide. Si l'une
+d'elles l'emporte, `codeMonument` est null. Les garder étroites : un selfie devant un monument ou l'intérieur d'une
+médersa doivent rester reconnus. Après une modification, relancer les tests `modeles` et l'évaluation.

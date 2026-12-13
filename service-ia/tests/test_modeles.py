@@ -11,6 +11,7 @@ from fastapi.testclient import TestClient
 from PIL import Image
 
 from app.main import creer_app
+from evaluation.evaluer_reconnaissance import candidat
 from tests.conftest import image_octets
 from tests.test_api import CANDIDATS
 
@@ -58,7 +59,7 @@ HORS_SUJET = {
     "noir": Image.new("RGB", (1024, 768)),
     "bruit": Image.effect_noise((1024, 768), 80),
 }
-MARRAKECH = [m for m in json.loads((Path(__file__).parents[1] / "evaluation" / "monuments.json")
+MARRAKECH = [candidat(m) for m in json.loads((Path(__file__).parents[1] / "evaluation" / "monuments.json")
                                    .read_text(encoding="utf-8")) if m["ville"] == "Marrakech"]
 
 

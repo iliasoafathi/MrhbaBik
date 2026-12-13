@@ -6,10 +6,13 @@ Photos (non commitées) :
     evaluation/photos/AUCUN/*.jpg             photos sans monument
 
 Lancement, service-ia démarré :
-    python evaluation/evaluer_reconnaissance.py [--url http://localhost:8000] [--seuil 0.6]
+    python evaluation/evaluer_reconnaissance.py [--url http://localhost:8000] [--seuil 0.6] [--gps]
 
-Candidats envoyés : tous les monuments de la ville du monument attendu. Une photo AUCUN est testée avec
-les candidats de chaque ville. Le service est appelé avec ?seuil=0 : le seuil est ensuite appliqué ici,
+Candidats envoyés, avec leur nom anglais comme le fait le back-end :
+    par défaut   tous les monuments de la ville du monument attendu ;
+    --gps        seulement ceux à moins de 1 km (--rayon) du monument attendu, comme dans l'application. Le visiteur
+                 est supposé être à l'emplacement du monument ; coordonnées de monuments.json, identiques à la base.
+Une photo AUCUN est testée avec chaque groupe de candidats possible (les villes, ou les voisinages avec --gps). Le service est appelé avec ?seuil=0 : le seuil est ensuite appliqué ici,
 ce qui permet de comparer plusieurs seuils sans relancer les calculs.
 """
 
@@ -17,6 +20,7 @@ import argparse
 import csv
 import io
 import json
+import math
 import sys
 import time
 from dataclasses import asdict, dataclass
@@ -38,6 +42,7 @@ class Mesure:
     type: str  # monument, selfie ou aucun
     attendu: str
     ville: str
+    candidats: str  # codes envoyés, séparés par des virgules
     code_brut: str  # meilleur monument sans seuil ; vide si une classe négative l'emporte
     score: float
     temps_ms: int
@@ -67,7 +72,8 @@ def resume(mesures: list[Mesure], seuil: float) -> str:
     avec, selfies, sans = ([m for m in mesures if m.type == t] for t in ("monument", "selfie", "aucun"))
     lignes = [
         f"Mesures : {len(avec)} monuments, {len(selfies)} selfies, {len(sans)} sans monument "
-        "(une par photo AUCUN et par ville)",
+        "(une par photo AUCUN et par groupe de candidats)",
+        f"Photos de monuments avec un seul candidat (cas facile) : {sum(',' not in m.candidats for m in avec)}",
         f"Temps moyen : {sum(m.temps_ms for m in mesures) / len(mesures):.0f} ms (cible ENF-03 : < 2000 ms)",
         "",
         "Seuil    Bonnes réponses  Non reconnus  Mauvais monument  Selfies reconnus  Faux positifs (AUCUN)",
@@ -117,15 +123,38 @@ def lister_photos(racine: Path, codes: set[str]) -> list[tuple[str, str, Path]]:
     return photos
 
 
-def evaluer(client: httpx.Client, photos: list[tuple[str, str, Path]], monuments: list[dict]) -> list[Mesure]:
-    par_ville: dict[str, list[dict]] = {}
-    for m in monuments:
-        par_ville.setdefault(m["ville"], []).append(m)
-    ville_de = {m["code"]: m["ville"] for m in monuments}
+def codes(groupe: list[dict]) -> str:
+    return ",".join(m["code"] for m in groupe)
 
-    def appeler(octets: bytes, ville: str) -> dict:
+
+def distance_km(a: dict, b: dict) -> float:
+    """Distance à vol d'oiseau entre deux monuments (haversine)."""
+    lat_a, lat_b = math.radians(a["latitude"]), math.radians(b["latitude"])
+    d_lat, d_lon = lat_b - lat_a, math.radians(b["longitude"] - a["longitude"])
+    h = math.sin(d_lat / 2) ** 2 + math.cos(lat_a) * math.cos(lat_b) * math.sin(d_lon / 2) ** 2
+    return 2 * 6371.0088 * math.asin(math.sqrt(h))
+
+
+def voisins(monument: dict, monuments: list[dict], rayon_km: float | None) -> list[dict]:
+    """Monuments candidats : ceux de la même ville, ou ceux du rayon (monument compris) si rayon_km est donné."""
+    if rayon_km is None:
+        return [m for m in monuments if m["ville"] == monument["ville"]]
+    return [m for m in monuments if distance_km(monument, m) <= rayon_km]
+
+
+def candidat(monument: dict) -> dict:
+    """Candidat tel que l'envoie le back-end : nom anglais, sinon nom français."""
+    return {"code": monument["code"], "nom": monument.get("nomAnglais") or monument["nom"], "ville": monument["ville"]}
+
+
+def evaluer(client: httpx.Client, photos: list[tuple[str, str, Path]], monuments: list[dict],
+            rayon_km: float | None = None) -> list[Mesure]:
+    groupe_de = {m["code"]: (m["ville"], voisins(m, monuments, rayon_km)) for m in monuments}
+    groupes = list({codes(g): (ville, g) for ville, g in groupe_de.values()}.values())  # sans doublon
+
+    def appeler(octets: bytes, groupe: list[dict]) -> dict:
         reponse = client.post("/recognize", params={"seuil": 0}, files={"image": ("photo.jpg", octets, "image/jpeg")},
-                              data={"candidats": json.dumps(par_ville[ville])})
+                              data={"candidats": json.dumps([candidat(m) for m in groupe])})
         reponse.raise_for_status()
         return reponse.json()
 
@@ -137,15 +166,15 @@ def evaluer(client: httpx.Client, photos: list[tuple[str, str, Path]], monuments
         except OSError:
             print(f"Photo illisible, ignorée : {photo}", file=sys.stderr)
             continue
-        for ville in par_ville if attendu == AUCUN else [ville_de[attendu]]:
-            if ville not in chauffees:  # encodage initial des prompts de la ville : hors mesure
-                appeler(octets, ville)
-                chauffees.add(ville)
+        for ville, groupe in groupes if attendu == AUCUN else [groupe_de[attendu]]:
+            if codes(groupe) not in chauffees:  # encodage initial des prompts du groupe : hors mesure
+                appeler(octets, groupe)
+                chauffees.add(codes(groupe))
             debut = time.perf_counter()
-            r = appeler(octets, ville)
+            r = appeler(octets, groupe)
             duree = time.perf_counter() - debut
             mesures.append(Mesure(f"{photo.parent.name}/{photo.name}", genre, attendu, ville,
-                                  r["codeMonument"] or "", r["scoreConfiance"], round(duree * 1000)))
+                                  codes(groupe), r["codeMonument"] or "", r["scoreConfiance"], round(duree * 1000)))
     return mesures
 
 
@@ -153,9 +182,12 @@ def main() -> int:
     parseur = argparse.ArgumentParser(description="Évaluation de /recognize pour calibrer SEUIL_VISION")
     parseur.add_argument("--url", default="http://localhost:8000")
     parseur.add_argument("--photos", type=Path, default=DOSSIER / "photos")
-    parseur.add_argument("--sortie", type=Path, default=DOSSIER / "resultats" / "reconnaissance.csv")
+    parseur.add_argument("--sortie", type=Path, help="défaut : resultats/reconnaissance_<ville ou gps>.csv")
+    parseur.add_argument("--gps", action="store_true", help="candidats limités au voisinage du monument attendu")
+    parseur.add_argument("--rayon", type=float, default=1.0, help="rayon en km avec --gps (défaut 1)")
     parseur.add_argument("--seuil", type=float, default=0.6, help="seuil appliqué dans le CSV (défaut 0.6)")
     options = parseur.parse_args()
+    sortie = options.sortie or DOSSIER / "resultats" / f"reconnaissance_{'gps' if options.gps else 'ville'}.csv"
 
     monuments = json.loads((DOSSIER / "monuments.json").read_text(encoding="utf-8"))
     photos = lister_photos(options.photos, {m["code"] for m in monuments})
@@ -165,16 +197,17 @@ def main() -> int:
         return 1
     try:
         with httpx.Client(base_url=options.url, timeout=30) as client:
-            mesures = evaluer(client, photos, monuments)
+            mesures = evaluer(client, photos, monuments, options.rayon if options.gps else None)
     except httpx.HTTPError as e:
         print(f"service-ia ne répond pas correctement ({options.url}) : {e}", file=sys.stderr)
         return 1
     if not mesures:
         print("Aucune photo lisible.", file=sys.stderr)
         return 1
-    ecrire_csv(mesures, options.seuil, options.sortie)
+    ecrire_csv(mesures, options.seuil, sortie)
+    print(f"Candidats : monuments à moins de {options.rayon:g} km" if options.gps else "Candidats : toute la ville")
     print(resume(mesures, options.seuil))
-    print(f"\nDétail par photo : {options.sortie}")
+    print(f"\nDétail par photo : {sortie}")
     return 0
 
 

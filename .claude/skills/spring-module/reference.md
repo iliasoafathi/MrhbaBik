@@ -51,7 +51,8 @@ horaires String, /noteMoyenne double (= moyenne des notes des avis) —
 calculerDistance(lat, lon), estOuvert(), calculerNoteMoyenne()
 
 **Monument** extends Lieu : histoire String, epoque String, styleArchitectural String,
-codeApiVision String (code renvoyé par service-ia) — getFicheCulturelle()
+codeApiVision String (code renvoyé par service-ia), nomAnglais String [0..1] (nom envoyé à service-ia ;
+si vide, nom) — getFicheCulturelle()
 
 **Ville** : id Long, nom String, region String, latitude double, longitude double
 

@@ -1,14 +1,14 @@
 [
-  {"code": "KOUTOUBIA", "nom": "Mosquée Koutoubia", "ville": "Marrakech"},
-  {"code": "PALAIS_BAHIA", "nom": "Palais de la Bahia", "ville": "Marrakech"},
-  {"code": "MEDERSA_BEN_YOUSSEF", "nom": "Médersa Ben Youssef", "ville": "Marrakech"},
-  {"code": "TOMBEAUX_SAADIENS", "nom": "Tombeaux saadiens", "ville": "Marrakech"},
-  {"code": "MEDERSA_BOU_INANIA", "nom": "Médersa Bou Inania", "ville": "Fès"},
-  {"code": "BAB_BOUJLOUD", "nom": "Bab Boujloud", "ville": "Fès"},
-  {"code": "QARAOUIYINE", "nom": "Mosquée Al Quaraouiyine", "ville": "Fès"},
-  {"code": "BAB_MANSOUR", "nom": "Bab Mansour", "ville": "Meknès"},
-  {"code": "TOUR_HASSAN", "nom": "Tour Hassan", "ville": "Rabat"},
-  {"code": "KASBAH_OUDAYAS", "nom": "Kasbah des Oudayas", "ville": "Rabat"},
-  {"code": "HASSAN_II", "nom": "Mosquée Hassan II", "ville": "Casablanca"},
-  {"code": "GROTTES_HERCULE", "nom": "Grottes d'Hercule", "ville": "Tanger"}
+  {"code": "KOUTOUBIA", "nom": "Mosquée Koutoubia", "nomAnglais": "Koutoubia Mosque", "ville": "Marrakech", "latitude": 31.6237, "longitude": -7.9936},
+  {"code": "PALAIS_BAHIA", "nom": "Palais de la Bahia", "nomAnglais": "Bahia Palace", "ville": "Marrakech", "latitude": 31.6217, "longitude": -7.983},
+  {"code": "MEDERSA_BEN_YOUSSEF", "nom": "Médersa Ben Youssef", "nomAnglais": "Ben Youssef Madrasa", "ville": "Marrakech", "latitude": 31.632, "longitude": -7.9862},
+  {"code": "TOMBEAUX_SAADIENS", "nom": "Tombeaux saadiens", "nomAnglais": "Saadian Tombs", "ville": "Marrakech", "latitude": 31.6173, "longitude": -7.9886},
+  {"code": "MEDERSA_BOU_INANIA", "nom": "Médersa Bou Inania", "nomAnglais": "Bou Inania Madrasa", "ville": "Fès", "latitude": 34.0618, "longitude": -4.983},
+  {"code": "BAB_BOUJLOUD", "nom": "Bab Boujloud", "nomAnglais": "Bab Boujloud Gate", "ville": "Fès", "latitude": 34.0617, "longitude": -4.9837},
+  {"code": "QARAOUIYINE", "nom": "Mosquée Al Quaraouiyine", "nomAnglais": "Al-Qarawiyyin Mosque", "ville": "Fès", "latitude": 34.0647, "longitude": -4.9733},
+  {"code": "BAB_MANSOUR", "nom": "Bab Mansour", "nomAnglais": "Bab Mansour Gate", "ville": "Meknès", "latitude": 33.8932, "longitude": -5.5664},
+  {"code": "TOUR_HASSAN", "nom": "Tour Hassan", "nomAnglais": "Hassan Tower", "ville": "Rabat", "latitude": 34.024, "longitude": -6.8227},
+  {"code": "KASBAH_OUDAYAS", "nom": "Kasbah des Oudayas", "nomAnglais": "Kasbah of the Udayas", "ville": "Rabat", "latitude": 34.0316, "longitude": -6.8361},
+  {"code": "HASSAN_II", "nom": "Mosquée Hassan II", "nomAnglais": "Hassan II Mosque", "ville": "Casablanca", "latitude": 33.6083, "longitude": -7.6328},
+  {"code": "GROTTES_HERCULE", "nom": "Grottes d'Hercule", "nomAnglais": "Caves of Hercules", "ville": "Tanger", "latitude": 35.7597, "longitude": -5.9394}
 ]

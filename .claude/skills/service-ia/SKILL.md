@@ -22,7 +22,9 @@ Un seul service FastAPI, deux endpoints. **Aucun entraînement de modèle** : in
 - Vision : `openai/clip-vit-base-patch32`, zero-shot.
   - Prompts en anglais : `"a photo of {nom} in {ville}, Morocco"` par candidat, plus **plusieurs classes
     négatives** listées dans `CLASSES_NEGATIVES` (`app/config.py`) : rue ou bâtiment ordinaire, portrait sans bâtiment
-    visible, pièce moderne ordinaire, nourriture, capture d'écran, image vide.
+    visible, pièce moderne ordinaire, nourriture, paysage naturel (montagnes ou désert), capture d'écran, image vide.
+  - `nom` doit être le **nom anglais** du monument (« Hassan Tower », pas « Tour Hassan ») : CLIP confond sinon les
+    monuments d'une même ville.
   - Garder ces classes étroites : pas de classe « personne » générique (selfies devant les monuments), ni « intérieur »
     générique (médersas et palais de la Bahia photographiés de l'intérieur).
   - Softmax sur les similarités ; si une classe négative gagne ou score < `SEUIL_VISION` (défaut 0.6,
@@ -54,4 +56,6 @@ service-ia/
 
 `RestClient` avec timeout (connexion 2 s, lecture 10 s) ; en cas d'échec, réponse dégradée claire
 (« reconnaissance indisponible »), jamais d'erreur 500 brute. Profil Spring `mock` : réponses factices.
-Le back-end fournit les `candidats` après filtrage PostGIS des monuments à moins de ~1 km de la position.
+Le back-end fournit les `candidats` après filtrage PostGIS des monuments à moins de ~1 km de la position,
+construits avec `CandidatMonument.depuis(monument)` : `nom` = `Monument.nomAnglais`, ou `nom` s'il est vide. Tout nouveau
+monument doit avoir un `nomAnglais`.

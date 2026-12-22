@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import ma.pfa.tourisme.avis.entity.Sentiment;
+import ma.pfa.tourisme.commun.erreur.RequeteInvalideException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +19,7 @@ import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
 
@@ -64,6 +66,10 @@ public class ServiceIaClient implements ServiceIa {
                 return Optional.empty();
             }
             return Optional.of(new ResultatReconnaissance(r.codeMonument(), r.scoreConfiance()));
+        } catch (HttpClientErrorException.BadRequest e) {
+            // Fichier tronqué ou image démesurée : la photo est en cause, pas le service.
+            LOG.warn("service-ia : photo refusée : {}", e.getMessage());
+            throw new RequeteInvalideException("Photo illisible. Essayez avec une autre photo.");
         } catch (RestClientException e) {
             LOG.warn("service-ia : reconnaissance indisponible : {}", e.getMessage());
             return Optional.empty();

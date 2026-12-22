@@ -15,9 +15,20 @@ spring:
     properties:
       # Charge les collections paresseuses par lots (détail d'un voyage : jours, activités, lieux) sans N+1.
       hibernate.default_batch_fetch_size: 32
+  servlet:
+    multipart:
+      # Photos du scanner (ENF-09) : 5 Mo au plus, gardées en mémoire et jamais écrites sur le disque.
+      max-file-size: 5MB
+      max-request-size: 6MB
+      file-size-threshold: 6MB
   flyway:
     enabled: true
     locations: classpath:db/migration
+
+server:
+  tomcat:
+    # Lire jusqu'au bout un envoi trop lourd, pour que le client reçoive l'erreur 413 au lieu d'une coupure.
+    max-swallow-size: 20MB
 
 app:
   jwt:

@@ -10,6 +10,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import java.time.LocalDateTime;
+import java.util.List;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -27,6 +28,7 @@ public class ReconnaissanceMonument {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    /** Toujours null dans le MVP : les photos ne sont pas conservées (vie privée). */
     @Column(name = "photo_url")
     private String photoUrl;
 
@@ -49,4 +51,18 @@ public class ReconnaissanceMonument {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "monument_id")
     private Monument monument;
+
+    /**
+     * Associe le monument dont le code a été renvoyé par service-ia.
+     *
+     * @param codeMonument null si aucun monument n'est reconnu
+     * @return le monument identifié, ou null
+     */
+    public Monument identifier(String codeMonument, List<Monument> candidats) {
+        monument = candidats.stream()
+                .filter(m -> m.getCodeApiVision().equals(codeMonument))
+                .findFirst()
+                .orElse(null);
+        return monument;
+    }
 }

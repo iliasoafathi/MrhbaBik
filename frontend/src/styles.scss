@@ -227,6 +227,10 @@ h3 {
   border-radius: var(--rayon-s);
   margin: 0 0 var(--espace-1);
 
+  .mat-icon {
+    flex-shrink: 0;
+  }
+
   &.erreur {
     background: var(--etat-negatif-fond);
     color: var(--etat-negatif-texte);

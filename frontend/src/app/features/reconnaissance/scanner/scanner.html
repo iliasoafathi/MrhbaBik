@@ -1,0 +1,150 @@
+<section class="scanner section">
+  @if (store.resultat(); as r) {
+    @if (r.statut === 'RECONNU' && r.fiche) {
+      <div class="bilan" role="status">
+        <img class="vignette" [src]="store.apercu()" alt="Votre photo" />
+        <p class="message succes">
+          <mat-icon aria-hidden="true">check_circle</mat-icon>Monument reconnu · confiance
+          {{ confiance() }} %
+        </p>
+      </div>
+      <app-fiche-monument [fiche]="r.fiche" />
+    } @else if (echec(); as e) {
+      <div class="bilan" role="status">
+        <img class="vignette" [src]="store.apercu()" alt="Votre photo" />
+        <div>
+          <h1 class="titre-ecran">{{ e.titre }}</h1>
+          <p>{{ e.texte }}</p>
+        </div>
+      </div>
+      <app-choix-manuel [suggestions]="r.suggestions" [villes]="villes()" />
+    }
+    <div class="actions">
+      <button mat-flat-button type="button" (click)="recommencer()">
+        <mat-icon aria-hidden="true">photo_camera</mat-icon>Nouvelle photo
+      </button>
+      @if (r.statut !== 'RECONNU') {
+        <button mat-button type="button" (click)="reessayer()">
+          <mat-icon aria-hidden="true">refresh</mat-icon>Réessayer avec cette photo
+        </button>
+      }
+    </div>
+  } @else {
+    <header>
+      <h1 class="titre-ecran">Scanner un monument</h1>
+      <p class="texte-secondaire">Prenez un monument en photo pour découvrir son histoire.</p>
+    </header>
+
+    @if (erreur(); as message) {
+      <p class="message erreur" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>{{ message }}
+      </p>
+    }
+
+    @if (store.apercu(); as apercu) {
+      <img class="apercu" [src]="apercu" alt="Aperçu de la photo à envoyer" />
+
+      <div class="carte lieu">
+        <h2 class="titre-section">Lieu de la photo</h2>
+        @if (source() === 'gps') {
+          <p class="position">
+            <mat-icon aria-hidden="true">my_location</mat-icon>
+            {{
+              etatPosition() === 'recherche'
+                ? 'Recherche de votre position…'
+                : 'Près de ma position'
+            }}
+          </p>
+          <button mat-button type="button" [disabled]="envoi()" (click)="passerEnModeVille()">
+            Choisir une ville
+          </button>
+        } @else {
+          @if (etatPosition() === 'refusee' || etatPosition() === 'indisponible') {
+            <p class="position">
+              <mat-icon aria-hidden="true">location_off</mat-icon>
+              {{
+                etatPosition() === 'refusee'
+                  ? "Vous avez refusé l'accès à votre position. Choisissez une ville."
+                  : 'Votre position est indisponible. Choisissez une ville.'
+              }}
+            </p>
+          }
+          <mat-form-field appearance="outline" subscriptSizing="dynamic">
+            <mat-label>Ville</mat-label>
+            <mat-select
+              [value]="villeId()"
+              [disabled]="envoi()"
+              (valueChange)="villeId.set($event)"
+            >
+              @for (v of villes(); track v.id) {
+                <mat-option [value]="v.id">{{ v.nom }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+          <button mat-button type="button" [disabled]="envoi()" (click)="localiser()">
+            <mat-icon aria-hidden="true">my_location</mat-icon>Utiliser ma position
+          </button>
+        }
+      </div>
+
+      @if (envoi()) {
+        <div role="status">
+          <mat-progress-bar mode="indeterminate" aria-label="Reconnaissance en cours" />
+          <p class="texte-secondaire">Reconnaissance en cours…</p>
+        </div>
+      }
+      <div class="actions">
+        <button
+          mat-flat-button
+          type="button"
+          [disabled]="!lieu() || envoi()"
+          (click)="identifier()"
+        >
+          <mat-icon aria-hidden="true">search</mat-icon>Identifier le monument
+        </button>
+        <button mat-button type="button" [disabled]="envoi()" (click)="recommencer()">
+          Changer de photo
+        </button>
+      </div>
+    } @else {
+      <div class="carte accueil">
+        <span class="illustration" aria-hidden="true"><mat-icon>photo_camera</mat-icon></span>
+        @if (preparation()) {
+          <p role="status">Préparation de la photo…</p>
+        }
+        <div class="actions">
+          <button
+            mat-flat-button
+            type="button"
+            [disabled]="preparation()"
+            (click)="appareil.click()"
+          >
+            <mat-icon aria-hidden="true">photo_camera</mat-icon>Prendre une photo
+          </button>
+          <button
+            mat-stroked-button
+            type="button"
+            [disabled]="preparation()"
+            (click)="galerie.click()"
+          >
+            <mat-icon aria-hidden="true">photo_library</mat-icon>Importer une photo
+          </button>
+        </div>
+        <input
+          #appareil
+          hidden
+          type="file"
+          accept="image/*"
+          capture="environment"
+          (change)="choisirPhoto($event)"
+        />
+        <input #galerie hidden type="file" accept="image/*" (change)="choisirPhoto($event)" />
+      </div>
+      <p class="encart-conseil">
+        <mat-icon aria-hidden="true">info</mat-icon>
+        Cadrez le monument en entier. Votre photo sert uniquement à la reconnaissance : elle n'est
+        pas conservée.
+      </p>
+    }
+  }
+</section>

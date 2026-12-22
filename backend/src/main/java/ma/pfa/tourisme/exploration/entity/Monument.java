@@ -32,4 +32,8 @@ public class Monument extends Lieu {
     /** Nom envoyé à service-ia, qui reconnaît mieux les noms anglais ; facultatif, jamais affiché. */
     @Column(name = "nom_anglais", length = 150)
     private String nomAnglais;
+
+    public FicheCulturelle getFicheCulturelle() {
+        return new FicheCulturelle(histoire, epoque, styleArchitectural);
+    }
 }

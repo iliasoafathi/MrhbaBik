@@ -43,8 +43,8 @@ genererItineraire(), calculerRepartition() : Map<PosteDepense, double>, sauvegar
 **Avis** : id Long, texte String, note int {1..5}, date Date, sentiment Sentiment, scoreSentiment double —
 analyserSentiment() : Sentiment
 
-**ReconnaissanceMonument** : id Long, photoUrl String, date Date, scoreConfiance double, latitude double,
-longitude double — identifier() : Monument
+**ReconnaissanceMonument** : id Long, photoUrl String (null dans le MVP : photo non conservée), date Date, scoreConfiance double, latitude double,
+longitude double — identifier(codeMonument, candidats) : Monument (null = non reconnu)
 
 **Lieu** : id Long, nom String, categorie CategorieLieu, adresse String, latitude double, longitude double,
 horaires String, /noteMoyenne double (= moyenne des notes des avis) —

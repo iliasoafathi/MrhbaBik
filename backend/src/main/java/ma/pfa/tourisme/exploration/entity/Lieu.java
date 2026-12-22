@@ -16,6 +16,7 @@ import jakarta.persistence.InheritanceType;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import ma.pfa.tourisme.commun.geo.Position;
 import lombok.AccessLevel;
 import org.hibernate.annotations.Formula;
 import org.hibernate.annotations.Generated;
@@ -66,4 +67,9 @@ public class Lieu {
     @Formula("(select avg(a.note) from avis a where a.lieu_id = id)")
     @Setter(AccessLevel.NONE)
     private Double noteMoyenne;
+
+    /** Distance à vol d'oiseau, en mètres. */
+    public double calculerDistance(double latitude, double longitude) {
+        return new Position(latitude, longitude).distanceMetres(this.latitude, this.longitude);
+    }
 }

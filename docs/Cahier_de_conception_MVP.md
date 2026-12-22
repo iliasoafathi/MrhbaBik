@@ -61,9 +61,9 @@ Le MVP couvre 33 exigences réparties sur six modules ; chaque exigence correspo
 | EF-22 | M3 Exploration | Rechercher et filtrer le catalogue d'activités | Visiteur |
 | EF-23 | M3 Exploration | Réserver une activité ou un transfert par redirection vers le partenaire | Visiteur |
 | EF-24 | M3 Exploration | Ajouter ou retirer un lieu des favoris et les afficher sur une carte | Voyageur |
-| EF-25 | M4 Vision IA | Prendre ou importer une photo d'un monument | Voyageur |
-| EF-26 | M4 Vision IA | Identifier le monument (CLIP zero-shot filtré par GPS) | Voyageur |
-| EF-27 | M4 Vision IA | Afficher la fiche culturelle si le score atteint le seuil, sinon proposer une recherche manuelle | Voyageur |
+| EF-25 | M4 Vision IA | Prendre ou importer une photo d'un monument | Visiteur |
+| EF-26 | M4 Vision IA | Identifier le monument (CLIP zero-shot filtré par GPS, ou par ville si la position est refusée) ; historique enregistré, sans la photo, pour le Voyageur connecté uniquement | Visiteur |
+| EF-27 | M4 Vision IA | Afficher la fiche culturelle si le score atteint le seuil, sinon proposer une recherche manuelle | Visiteur |
 | EF-28 | M5 Avis IA | Consulter les avis d'un lieu avec badge et filtre par sentiment | Visiteur |
 | EF-29 | M5 Avis IA | Publier un avis analysé automatiquement (positif, neutre, négatif) | Voyageur |
 | EF-30 | M5 Avis IA | Supprimer son propre avis | Voyageur |
@@ -252,6 +252,7 @@ Ces fonctions sont volontairement exclues du MVP ; elles constituent les perspec
 | Évolution | Intérêt |
 | --- | --- |
 | Réinitialisation du mot de passe oublié (EF-03), par lien envoyé par e-mail | Autonomie du voyageur ; exige un service d'envoi d'e-mails (SMTP), absent du MVP |
+| Stockage des photos de reconnaissance, avec consentement et durée de conservation | Historique illustré ; dans le MVP, aucune photo n'est conservée (vie privée, selfies) |
 | Photos de référence pour les monuments mal reconnus (CLIP hybride) | Meilleure précision sur les monuments peu connus, sans changer de modèle |
 | Classifieur entraîné par transfer learning (MobileNet, EfficientNet) | Métriques comparables (précision, matrice de confusion) |
 | Fine-tuning du modèle de sentiments sur des avis touristiques et la darija | Meilleure analyse des avis locaux |

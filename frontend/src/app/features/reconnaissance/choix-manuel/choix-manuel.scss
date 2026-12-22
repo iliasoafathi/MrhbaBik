@@ -1,0 +1,34 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+p {
+  margin: 0;
+}
+
+.liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.monument {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  padding: var(--espace-2);
+  color: var(--texte);
+  text-decoration: none;
+}
+
+.infos {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}

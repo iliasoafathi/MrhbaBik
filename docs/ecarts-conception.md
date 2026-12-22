@@ -1,6 +1,6 @@
 # Écarts entre le modèle de domaine et le diagramme de classes initial
 
-À reporter à la fin dans `docs/MRHBABIKVF.drawio`, page 8 (diagramme de classes).
+À reporter à la fin dans `docs/MRHBABIKVF.drawio`, page 8 (diagramme de classes), sauf la section 5 (autres diagrammes).
 
 - **Référence de départ :** `.claude/skills/spring-module/reference.md` au commit `ae5594e` (11/12/2026), transcription
   du diagramme. Le fichier draw.io n'a pas été relu : si un point y figure déjà, il n'y a rien à reporter.
@@ -13,6 +13,8 @@
 | Reporté | Date | Classe | Changement | Raison | Code |
 |---|---|---|---|---|---|
 | [ ] | 13/12/2026 | Monument | Attribut ajouté : `nomAnglais : String [0..1]` | CLIP reconnaît mieux les noms anglais ; si vide, `nom` est envoyé à service-ia | V11, `214ccb3` |
+| [ ] | 13/12/2026 | ReconnaissanceMonument | Signature : `identifier(codeMonument : String, candidats : List<Monument>) : Monument [0..1]` au lieu de `identifier() : Monument` | L'entité n'appelle pas le service IA : elle reçoit le code renvoyé et les monuments proches. Résultat null = non reconnu | `ReconnaissanceMonument` |
+| [ ] | 13/12/2026 | FicheCulturelle | Type ajouté (objet valeur, sans table) : `histoire`, `epoque`, `styleArchitectural`, tous `String [0..1]` ; c'est le type de retour de `Monument.getFicheCulturelle()` | Regrouper le contenu culturel affiché (EF-27) | `FicheCulturelle` |
 
 ## 2. Précisions apportées par le code (report conseillé)
 
@@ -24,7 +26,7 @@ Le modèle initial ne disait pas que ces valeurs peuvent être absentes, ni que 
 | [ ] | 11/12/2026 | Lieu | `/noteMoyenne [0..1]` | Vide tant que le lieu n'a aucun avis | `Lieu` |
 | [ ] | 11/12/2026 | Avis | `sentiment [0..1]`, `scoreSentiment [0..1]` | Vides si service-ia est indisponible à la publication | V5 |
 | [ ] | 11/12/2026 | ReconnaissanceMonument | `latitude [0..1]`, `longitude [0..1]` | Position GPS refusée ou indisponible | V5 |
-| [ ] | 11/12/2026 | ReconnaissanceMonument | `photoUrl [0..1]` | Colonne facultative | V5 |
+| [ ] | 11/12/2026 | ReconnaissanceMonument | `photoUrl [0..1]`, **non renseigné dans le MVP** | Aucune photo n'est conservée (vie privée, selfies) ; stockage prévu dans les évolutions du cahier | V5, `ReconnaissanceService` |
 | [ ] | 11/12/2026 | Voyage | `lienPartage [0..1]`, unique | Vide tant que le voyage n'est pas partagé | V4 |
 | [ ] | 11/12/2026 | EvenementCulturel | `dateFin [0..1]` | Colonne facultative | V3 |
 | [ ] | 11/12/2026 | JourItineraire | `id : Long` ajouté ; `numeroJour` unique dans un voyage | Identifiant exigé par JPA | V4 |
@@ -43,16 +45,16 @@ la couche service.
 | `Voyageur.creerVoyage()`, `Voyage.sauvegarder()` | `PlanningService.sauvegarder()` |
 | `Voyage.genererItineraire()` | `MoteurItineraire.genererItineraire()` |
 | `Voyageur.ajouterFavori()` | `FavoriService.ajouter()` |
-| `Lieu.calculerDistance()` | Requête PostGIS de `LieuRepository.trouverAProximite()` |
+| `Voyageur.reconnaitreMonument()` | `ReconnaissanceService.reconnaitre()`, ouvert aussi au Visiteur |
 | `Lieu.estOuvert()` | `Horaires.statut()`, qui renvoie OUVERT, FERME, INCONNU ou ACCES_RESERVE au lieu d'un booléen |
 | `Lieu.calculerNoteMoyenne()` | Formule SQL de l'attribut `noteMoyenne` |
 | `Activite.reserver()` | Simple lien `lienReservation` ouvert par le navigateur |
 
-Sont bien dans l'entité : `Voyage.calculerRepartition()`, `Voyage.partager()`, `JourItineraire.calculerCoutJour()`.
+Sont bien dans l'entité : `Voyage.calculerRepartition()`, `Voyage.partager()`, `JourItineraire.calculerCoutJour()`,
+`Lieu.calculerDistance()`, `Monument.getFicheCulturelle()`, `ReconnaissanceMonument.identifier()`. La recherche des
+lieux à proximité calcule toutefois ses distances dans la requête PostGIS `LieuRepository.trouverAProximite()`.
 
-Pas encore développées, à vérifier avec M4, M5 et l'administration : `Voyageur.reconnaitreMonument()`,
-`ReconnaissanceMonument.identifier()`, `Monument.getFicheCulturelle()`, `Voyageur.publierAvis()`,
-`Avis.analyserSentiment()`, `Administrateur.gererContenu()`, `consulterAvis()` et `consulterStatistiquesAvis()`.
+Pas encore développées, à vérifier avec M5 et l'administration : `Voyageur.publierAvis()`, `Avis.analyserSentiment()`, `Administrateur.gererContenu()`, `consulterAvis()` et `consulterStatistiquesAvis()`.
 
 ## 4. Détails techniques (ne pas reporter)
 
@@ -62,4 +64,12 @@ Pas encore développées, à vérifier avec M4, M5 et l'administration : `Voyage
   l'énumération interne `Creneau` du service de planification.
 - Tables `voyage_thematique` et `voyage_etape` : traduction de l'attribut `thematiques` et de la relation « étapes ».
 
-Les classes, les énumérations du domaine et les relations sont inchangées.
+Hors `FicheCulturelle`, les classes, les énumérations du domaine et les relations sont inchangées.
+
+## 5. Autres diagrammes du draw.io (à reporter)
+
+| Reporté | Date | Diagramme | Changement | Raison |
+|---|---|---|---|---|
+| [ ] | 13/12/2026 | Page 6, cas d'utilisation M4 | Le **Visiteur** est aussi acteur de EF-25 à EF-27 ; l'historique reste réservé au **Voyageur** | Scanner sans compte ; sans voyageur, aucune `ReconnaissanceMonument` n'est créée |
+| [ ] | 13/12/2026 | Page 1, cas d'utilisation global | Même correction si la reconnaissance y est réservée au Voyageur | Idem |
+| [ ] | 13/12/2026 | Page 10, séquence « Reconnaître un monument » | `compresserImage` est fait par le navigateur avant l'envoi ; recherche des monuments proches **avant** l'appel à l'IA ; cas « service indisponible » et « aucun monument proche » ajoutés | Voir `docs/sequences.md` |

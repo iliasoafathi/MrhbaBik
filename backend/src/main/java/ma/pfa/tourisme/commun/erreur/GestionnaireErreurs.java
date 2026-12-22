@@ -11,6 +11,8 @@ import org.springframework.web.ErrorResponse;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 /** Traduit les exceptions en réponses JSON {@code {code, message}}. */
@@ -41,6 +43,18 @@ public class GestionnaireErreurs {
     public ResponseEntity<ErreurDto> parametreInvalide(MethodArgumentTypeMismatchException e) {
         return ResponseEntity.badRequest()
                 .body(new ErreurDto("REQUETE_INVALIDE", "Paramètre invalide : " + e.getName() + "."));
+    }
+
+    /** Fichier refusé par Spring avant d'atteindre le contrôleur (ENF-09). */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErreurDto> fichierTropLourd(MaxUploadSizeExceededException e) {
+        return ResponseEntity.status(413).body(new ErreurDto("FICHIER_TROP_LOURD", "La photo dépasse 5 Mo."));
+    }
+
+    /** Envoi de fichier mal formé ou interrompu. */
+    @ExceptionHandler(MultipartException.class)
+    public ResponseEntity<ErreurDto> envoiIllisible(MultipartException e) {
+        return ResponseEntity.badRequest().body(new ErreurDto("REQUETE_INVALIDE", "Envoi de la photo illisible."));
     }
 
     /** Refus levé par {@code @PreAuthorize} : l'utilisateur est connecté mais n'a pas le rôle requis. */

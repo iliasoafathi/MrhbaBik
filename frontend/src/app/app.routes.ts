@@ -3,25 +3,13 @@ import { COMPTE_ROUTES } from './features/compte/compte.routes';
 import { DASHBOARD_ROUTES } from './features/dashboard/dashboard.routes';
 import { EXPLORATION_ROUTES } from './features/exploration/exploration.routes';
 import { PLANNING_ROUTES } from './features/planning/planning.routes';
-import { DonneesBientot } from './shared/bientot/bientot';
-
-const bientot = () => import('./shared/bientot/bientot').then((m) => m.Bientot);
+import { RECONNAISSANCE_ROUTES } from './features/reconnaissance/reconnaissance.routes';
 
 export const routes: Routes = [
   ...DASHBOARD_ROUTES,
   ...COMPTE_ROUTES,
   ...PLANNING_ROUTES,
   ...EXPLORATION_ROUTES,
-  // Provisoire : écran « Bientôt disponible » en attendant le module M4.
-  {
-    path: 'scanner',
-    title: 'Scanner un monument',
-    loadComponent: bientot,
-    data: {
-      titre: 'Scanner un monument',
-      icone: 'photo_camera',
-      description: 'Prenez un monument en photo pour découvrir son histoire.',
-    } satisfies DonneesBientot,
-  },
+  ...RECONNAISSANCE_ROUTES,
   { path: '**', redirectTo: '' },
 ];

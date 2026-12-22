@@ -1,6 +1,7 @@
 package ma.pfa.tourisme.commun.ia;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
 import static org.springframework.test.web.client.match.MockRestRequestMatchers.content;
@@ -16,6 +17,7 @@ import java.net.SocketTimeoutException;
 import java.util.List;
 import java.util.stream.Stream;
 import ma.pfa.tourisme.avis.entity.Sentiment;
+import ma.pfa.tourisme.commun.erreur.RequeteInvalideException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -86,7 +88,6 @@ class ServiceIaClientTest {
     static Stream<ResponseCreator> pannes() {
         return Stream.of(
                 withServerError(),
-                withBadRequest(),
                 withException(new SocketTimeoutException("Read timed out")),
                 withSuccess("pas du json", MediaType.APPLICATION_JSON),
                 withSuccess("<html></html>", MediaType.TEXT_HTML),
@@ -101,6 +102,22 @@ class ServiceIaClientTest {
         serveur.expect(requestTo(URL + "/sentiment")).andRespond(panne);
 
         assertThat(client.reconnaitre(PHOTO, CANDIDATS)).isEmpty();
+        assertThat(client.analyserSentiment("Belle visite")).isEmpty();
+    }
+
+    @Test
+    void unePhotoRefuseeNEstPasUnePanne() {
+        serveur.expect(requestTo(URL + "/recognize")).andRespond(withBadRequest());
+
+        assertThatThrownBy(() -> client.reconnaitre(PHOTO, CANDIDATS))
+                .isInstanceOf(RequeteInvalideException.class)
+                .hasMessageContaining("illisible");
+    }
+
+    @Test
+    void unTexteRefuseDonneUnResultatVide() {
+        serveur.expect(requestTo(URL + "/sentiment")).andRespond(withBadRequest());
+
         assertThat(client.analyserSentiment("Belle visite")).isEmpty();
     }
 

@@ -1,0 +1,53 @@
+@let f = fiche();
+@let favori = favoris.ids().has(f.id);
+<article class="carte fiche">
+  <header class="entete">
+    <span class="icone-accent"><mat-icon aria-hidden="true">account_balance</mat-icon></span>
+    <div>
+      <h1 class="titre-ecran">{{ f.nom }}</h1>
+      <p class="texte-secondaire">{{ f.adresse ? f.adresse + ' · ' + f.ville : f.ville }}</p>
+    </div>
+  </header>
+
+  <app-statut-ouverture [statut]="f.statutOuverture" />
+
+  @if (f.epoque || f.styleArchitectural) {
+    <dl class="reperes">
+      @if (f.epoque) {
+        <div>
+          <dt class="texte-secondaire">Époque</dt>
+          <dd>{{ f.epoque }}</dd>
+        </div>
+      }
+      @if (f.styleArchitectural) {
+        <div>
+          <dt class="texte-secondaire">Style architectural</dt>
+          <dd>{{ f.styleArchitectural }}</dd>
+        </div>
+      }
+    </dl>
+  }
+
+  <section>
+    <h2 class="titre-section">Histoire</h2>
+    <p>{{ f.histoire ?? "L'histoire de ce monument n'est pas encore renseignée." }}</p>
+  </section>
+
+  @if (erreur(); as message) {
+    <p class="message erreur" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>{{ message }}
+    </p>
+  }
+  @if (favoris.disponible()) {
+    <button
+      mat-stroked-button
+      type="button"
+      [attr.aria-pressed]="favori"
+      [disabled]="favoris.estEnCours(f.id)"
+      (click)="basculerFavori()"
+    >
+      <mat-icon aria-hidden="true">{{ favori ? 'favorite' : 'favorite_border' }}</mat-icon>
+      {{ favori ? 'Dans mes favoris' : 'Ajouter aux favoris' }}
+    </button>
+  }
+</article>

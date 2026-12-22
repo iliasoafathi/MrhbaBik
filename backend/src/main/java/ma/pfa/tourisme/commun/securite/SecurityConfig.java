@@ -48,11 +48,14 @@ public class SecurityConfig {
             // M3 Exploration (EF-20 à EF-23) ; les favoris (EF-24) restent réservés au Voyageur
             "/api/lieux/proximite",
             "/api/activites", "/api/activites/*",
+            // M4 Reconnaissance (EF-27) : recherche manuelle et fiche culturelle
+            "/api/monuments", "/api/monuments/*",
     };
 
-    /** Actions publiques en POST : calculs sans écriture en base. */
+    /** Actions publiques en POST : calculs, sans écriture en base pour un visiteur. */
     private static final String[] CALCULS_PUBLICS = {
             "/api/voyages/generer", // EF-15 : un visiteur génère un itinéraire sans le sauvegarder
+            "/api/reconnaissances", // EF-25 à EF-27 : un visiteur scanne sans historique
     };
 
     @Bean

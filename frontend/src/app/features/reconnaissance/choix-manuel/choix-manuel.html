@@ -1,0 +1,39 @@
+@if (monuments().length > 0) {
+  <h2 class="titre-section">Est-ce l'un de ces monuments ?</h2>
+  <ul class="liste">
+    @for (m of monuments(); track m.id) {
+      <li>
+        <a class="monument carte carte-interactive" [routerLink]="['/monuments', m.id]">
+          <span class="icone-accent"><mat-icon aria-hidden="true">account_balance</mat-icon></span>
+          <span class="infos">
+            <strong>{{ m.nom }}</strong>
+            <span class="texte-secondaire">
+              {{ m.ville }}
+              @if (m.distanceMetres !== null) {
+                · {{ formaterDistance(m.distanceMetres) }}
+              }
+            </span>
+          </span>
+          <mat-icon aria-hidden="true">chevron_right</mat-icon>
+        </a>
+      </li>
+    }
+  </ul>
+} @else if (villeSansMonument()) {
+  <p role="status">Aucun monument n'est encore enregistré pour cette ville.</p>
+}
+
+@if (erreur(); as message) {
+  <p class="message erreur" role="alert">
+    <mat-icon aria-hidden="true">error</mat-icon>{{ message }}
+  </p>
+}
+
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-label>{{ monuments().length > 0 ? 'Chercher dans une autre ville' : 'Ville' }}</mat-label>
+  <mat-select [value]="villeId()" (valueChange)="choisirVille($event)">
+    @for (v of villes(); track v.id) {
+      <mat-option [value]="v.id">{{ v.nom }}</mat-option>
+    }
+  </mat-select>
+</mat-form-field>

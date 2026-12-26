@@ -24,7 +24,8 @@ Les monuments ne sont **pas** une catégorie : ce sont des instances de la sous-
 dateInscription Date — sInscrire(), seConnecter(email, mdp), seDeconnecter(), modifierProfil()
 
 **Voyageur** extends Utilisateur : langue String, devisePreferee Devise —
-creerVoyage(criteres), ajouterFavori(lieu), publierAvis(lieu, texte, note), reconnaitreMonument(photo)
+creerVoyage(criteres), ajouterFavori(lieu), publierAvis(lieu, texte, note), modifierAvis(avis, texte, note),
+supprimerAvis(avis), reconnaitreMonument(photo)
 
 **Administrateur** extends Utilisateur : niveauAcces int —
 gererContenu(), consulterAvis(), consulterStatistiquesAvis(lieu, periode) : Map<Sentiment, int>
@@ -40,7 +41,8 @@ genererItineraire(), calculerRepartition() : Map<PosteDepense, double>, sauvegar
 
 **Favori** : id Long, dateAjout Date
 
-**Avis** : id Long, texte String, note int {1..5}, date Date, sentiment Sentiment, scoreSentiment double —
+**Avis** : id Long, texte String, note int {1..5}, date Date, sentiment Sentiment [0..1],
+scoreSentiment double [0..1] (vides tant que l'avis n'est pas analysé) —
 analyserSentiment() : Sentiment
 
 **ReconnaissanceMonument** : id Long, photoUrl String (null dans le MVP : photo non conservée), date Date, scoreConfiance double, latitude double,
@@ -85,7 +87,7 @@ lienReservation String — reserver() : String (renvoie le lien partenaire)
 | Voyageur — Favori | Association | 1 — 0..* | possède |
 | Favori — Lieu | Association | 0..* — 1 | référence (couple voyageur/lieu unique) |
 | Voyageur — Avis | Association | 1 — 0..* | rédige |
-| Avis — Lieu | Association | 0..* — 1 | porte sur |
+| Avis — Lieu | Association | 0..* — 1 | porte sur (couple voyageur/lieu unique) |
 | Administrateur ⇢ Avis | Dépendance | — | «consulte» (aucune relation stockée) |
 | Voyageur — ReconnaissanceMonument | Association | 1 — 0..* | effectue |
 | ReconnaissanceMonument — Monument | Association | 0..* — 0..1 | identifie (null = non reconnu) |
@@ -101,4 +103,6 @@ lienReservation String — reserver() : String (renvoie le lien partenaire)
 
 - Répartition du budget fixe 40/30/30, calculée par `Voyage.calculerRepartition()` (pas de table).
 - `Avis.sentiment` et `scoreSentiment` viennent de l'endpoint `/sentiment` de service-ia à la publication.
+  Si l'IA est indisponible, l'avis est publié sans sentiment (« Non analysé ») et `ReanalyseAvis` le complète plus tard.
+- Un voyageur a au plus un avis par lieu ; lui seul peut le modifier ou le supprimer.
 - Un Visiteur peut générer un voyage sans le sauvegarder ; seul un Voyageur connecté le persiste.

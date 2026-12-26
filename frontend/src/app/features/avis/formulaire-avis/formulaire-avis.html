@@ -1,0 +1,43 @@
+<form [formGroup]="formulaire" (ngSubmit)="valider()" novalidate>
+  <fieldset>
+    <legend>Votre note</legend>
+    <div class="notes">
+      @for (n of [1, 2, 3, 4, 5]; track n) {
+        <label [class.pleine]="n <= noteChoisie()">
+          <input type="radio" formControlName="note" [value]="n" class="visuellement-cache" />
+          <mat-icon aria-hidden="true">star</mat-icon>
+          <span class="visuellement-cache">{{ n }} sur 5</span>
+        </label>
+      }
+    </div>
+    @if (formulaire.controls.note.invalid && formulaire.controls.note.touched) {
+      <p class="message erreur" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>Choisissez une note de 1 à 5.
+      </p>
+    }
+  </fieldset>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Votre avis</mat-label>
+    <textarea matInput formControlName="texte" rows="4" [attr.maxlength]="max"></textarea>
+    <mat-hint align="end">{{ longueur() }} / {{ max }}</mat-hint>
+    @if (formulaire.controls.texte.invalid) {
+      <mat-error>Écrivez entre {{ min }} et {{ max }} caractères.</mat-error>
+    }
+  </mat-form-field>
+
+  @if (erreur(); as message) {
+    <p class="message erreur" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>{{ message }}
+    </p>
+  }
+  @if (enCours()) {
+    <mat-progress-bar mode="indeterminate" aria-label="Envoi de votre avis" />
+  }
+  <div class="actions">
+    <button mat-flat-button type="submit" [disabled]="enCours()">
+      {{ avis() ? 'Enregistrer' : 'Publier' }}
+    </button>
+    <button mat-button type="button" [disabled]="enCours()" (click)="annule.emit()">Annuler</button>
+  </div>
+</form>

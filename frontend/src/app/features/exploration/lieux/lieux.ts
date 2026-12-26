@@ -6,6 +6,7 @@ import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatSelectModule } from '@angular/material/select';
+import { RouterLink } from '@angular/router';
 import { messageErreur } from '../../../core/auth/auth.service';
 import { PositionService } from '../../../core/position/position.service';
 import { VilleDto } from '../../dashboard/dashboard.models';
@@ -17,6 +18,7 @@ import {
   LieuProximiteDto,
   formaterDistance,
   formaterRayon,
+  lienLieu,
   natureLieu,
 } from '../exploration.models';
 import { ExplorationService } from '../exploration.service';
@@ -42,6 +44,7 @@ type EtatPosition = 'recherche' | 'ok' | 'refusee' | 'indisponible';
     MatFormFieldModule,
     MatIconModule,
     MatSelectModule,
+    RouterLink,
     Carte,
     OngletsExploration,
     StatutOuvertureBadge,
@@ -58,6 +61,7 @@ export class Lieux implements OnInit {
   protected readonly rayons = RAYONS;
   protected readonly formaterDistance = formaterDistance;
   protected readonly formaterRayon = formaterRayon;
+  protected readonly lienLieu = lienLieu;
   protected readonly natureLieu = natureLieu;
 
   protected readonly etatPosition = signal<EtatPosition>('recherche');

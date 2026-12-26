@@ -5,8 +5,11 @@ import java.time.LocalDateTime;
 import lombok.RequiredArgsConstructor;
 import ma.pfa.tourisme.commun.erreur.RequeteInvalideException;
 import ma.pfa.tourisme.commun.erreur.RessourceIntrouvableException;
+import ma.pfa.tourisme.exploration.dto.LieuDetailDto;
 import ma.pfa.tourisme.exploration.dto.LieuProximiteDto;
 import ma.pfa.tourisme.exploration.entity.CategorieLieu;
+import ma.pfa.tourisme.exploration.entity.Lieu;
+import ma.pfa.tourisme.exploration.entity.Monument;
 import ma.pfa.tourisme.exploration.entity.Ville;
 import ma.pfa.tourisme.exploration.repository.LieuRepository;
 import ma.pfa.tourisme.exploration.repository.LieuRepository.LieuProche;
@@ -50,6 +53,15 @@ public class LieuService {
         LocalDateTime maintenant = LocalDateTime.now(horloge);
         return lieuRepository.trouverAProximite(centre[0], centre[1], rayon, filtre, monuments, pagination)
                 .map(l -> versDto(l, maintenant));
+    }
+
+    /** Détail d'un lieu, monument compris. */
+    public LieuDetailDto consulter(Long id) {
+        Lieu l = lieuRepository.findById(id)
+                .orElseThrow(() -> new RessourceIntrouvableException("Lieu introuvable."));
+        return new LieuDetailDto(l.getId(), l.getNom(), l.getCategorie(), l instanceof Monument, l.getAdresse(),
+                l.getVille().getNom(), l.getLatitude(), l.getLongitude(), l.getHoraires(),
+                Horaires.statut(l.getHoraires(), LocalDateTime.now(horloge)));
     }
 
     private double[] centre(Double latitude, Double longitude, Long villeId) {

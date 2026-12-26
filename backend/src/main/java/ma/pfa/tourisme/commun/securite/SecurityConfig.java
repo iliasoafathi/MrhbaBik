@@ -34,7 +34,6 @@ public class SecurityConfig {
 
     /**
      * Consultations ouvertes aux visiteurs, en lecture seule (GET).
-     * Modules suivants : ajouter ici lieux, catalogue, avis.
      */
     private static final String[] CONSULTATIONS_PUBLIQUES = {
             // M1 Tableau de bord (EF-06 à EF-11)
@@ -46,10 +45,12 @@ public class SecurityConfig {
             "/api/villes",
             "/api/voyages/partages/*", // EF-19 : lien de partage public, en lecture seule
             // M3 Exploration (EF-20 à EF-23) ; les favoris (EF-24) restent réservés au Voyageur
-            "/api/lieux/proximite",
+            "/api/lieux/proximite", "/api/lieux/*",
             "/api/activites", "/api/activites/*",
             // M4 Reconnaissance (EF-27) : recherche manuelle et fiche culturelle
             "/api/monuments", "/api/monuments/*",
+            // M5 Avis (EF-28) ; publier, modifier et supprimer restent réservés au Voyageur
+            "/api/lieux/*/avis", "/api/lieux/*/avis/resume",
     };
 
     /** Actions publiques en POST : calculs, sans écriture en base pour un visiteur. */

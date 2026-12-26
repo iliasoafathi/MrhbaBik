@@ -1,0 +1,29 @@
+.detail {
+  max-width: 840px;
+  margin: 0 auto;
+}
+
+.retour {
+  align-self: flex-start;
+}
+
+.haut {
+  min-height: 240px;
+}
+
+.fiche {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espace-2);
+}
+
+.entete {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--espace-2);
+
+  p {
+    margin: 0;
+  }
+}

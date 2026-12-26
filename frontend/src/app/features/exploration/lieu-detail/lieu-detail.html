@@ -1,0 +1,58 @@
+<section class="detail section">
+  <a mat-button routerLink="/explorer" class="retour">
+    <mat-icon aria-hidden="true">arrow_back</mat-icon>Retour aux lieux
+  </a>
+
+  @if (erreur(); as message) {
+    <div class="bloc-erreur">
+      <p class="message erreur" role="alert">
+        <mat-icon aria-hidden="true">error</mat-icon>{{ message }}
+      </p>
+      <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+    </div>
+  } @else if (lieu(); as l) {
+    @let favori = favoris.ids().has(l.id);
+    <article class="carte fiche">
+      <header class="entete">
+        <span class="icone-accent"
+          ><mat-icon aria-hidden="true">{{ natureLieu(l).icone }}</mat-icon></span
+        >
+        <div>
+          <h1 class="titre-ecran">{{ l.nom }}</h1>
+          <p class="texte-secondaire">{{ natureLieu(l).libelle }} · {{ l.ville }}</p>
+          @if (l.adresse) {
+            <p class="texte-secondaire">{{ l.adresse }}</p>
+          }
+        </div>
+      </header>
+
+      <app-statut-ouverture [statut]="l.statutOuverture" />
+
+      @if (l.monument) {
+        <a mat-button [routerLink]="['/monuments', l.id]" [queryParams]="{ depuis: 'explorer' }">
+          <mat-icon aria-hidden="true">account_balance</mat-icon>Voir la fiche culturelle
+        </a>
+      }
+      @if (erreurFavori(); as message) {
+        <p class="message erreur" role="alert">
+          <mat-icon aria-hidden="true">error</mat-icon>{{ message }}
+        </p>
+      }
+      @if (favoris.disponible()) {
+        <button
+          mat-stroked-button
+          type="button"
+          [attr.aria-pressed]="favori"
+          [disabled]="favoris.estEnCours(l.id)"
+          (click)="basculerFavori(l.id)"
+        >
+          <mat-icon aria-hidden="true">{{ favori ? 'favorite' : 'favorite_border' }}</mat-icon>
+          {{ favori ? 'Dans mes favoris' : 'Ajouter aux favoris' }}
+        </button>
+      }
+    </article>
+    <app-bloc-avis [lieuId]="l.id" [pageLieu]="'/explorer/lieux/' + l.id" />
+  } @else {
+    <div class="squelette haut" aria-hidden="true"></div>
+  }
+</section>

@@ -4,7 +4,7 @@ import { MatIconModule } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { messageErreur } from '../../../core/auth/auth.service';
 import { Carte, PointCarte } from '../carte/carte';
-import { natureLieu } from '../exploration.models';
+import { lienLieu, natureLieu } from '../exploration.models';
 import { FavorisStore } from '../favoris.store';
 import { OngletsExploration } from '../onglets/onglets';
 import { StatutOuvertureBadge } from '../statut/statut';
@@ -18,6 +18,7 @@ import { StatutOuvertureBadge } from '../statut/statut';
 })
 export class Favoris implements OnInit {
   protected readonly store = inject(FavorisStore);
+  protected readonly lienLieu = lienLieu;
   protected readonly natureLieu = natureLieu;
 
   protected readonly chargement = signal(true);

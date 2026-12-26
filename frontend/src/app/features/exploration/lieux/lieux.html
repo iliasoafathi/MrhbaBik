@@ -125,7 +125,12 @@
           <li class="lieu carte">
             <span class="icone-accent"><mat-icon aria-hidden="true">{{ natureLieu(l).icone }}</mat-icon></span>
             <span class="infos">
-              <strong class="nom">{{ l.nom }}</strong>
+              <a
+                class="nom"
+                [routerLink]="lienLieu(l.id, l.monument)"
+                [queryParams]="l.monument ? { depuis: 'explorer' } : null"
+                >{{ l.nom }}</a
+              >
               <span class="texte-secondaire">{{ natureLieu(l).libelle }} · {{ formaterDistance(l.distanceMetres) }}</span>
               @if (l.adresse) {
                 <span class="texte-secondaire">{{ l.adresse }}</span>

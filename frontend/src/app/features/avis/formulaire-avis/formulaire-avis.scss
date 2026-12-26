@@ -1,0 +1,52 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+}
+
+fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+legend {
+  padding: 0;
+  font-weight: 600;
+}
+
+.notes {
+  display: flex;
+}
+
+.notes label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 48px; // zone cliquable ≥ 44 px
+  height: 48px;
+  border-radius: var(--rayon-s);
+  color: var(--c-sable);
+  cursor: pointer;
+
+  .mat-icon {
+    width: 32px;
+    height: 32px;
+    font-size: 32px;
+  }
+
+  &.pleine .mat-icon {
+    font-variation-settings: 'FILL' 1;
+  }
+
+  &:has(:focus-visible) {
+    outline: 2px solid var(--c-sarcelle);
+    outline-offset: 2px;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espace-1);
+}

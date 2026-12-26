@@ -81,6 +81,16 @@ reconnues au lieu de 2. Tombeaux saadiens / Bahia : plus aucune inversion, mais 
 2 autres, des vues du jardin, sont prises pour le palais El Badi et donnent « non reconnu ». Sans position GPS, la
 distance ne joue pas et ces confusions restent.
 
+## Conclusion
+
+- Les réglages (leurres, marge, poids de la distance, seuil) ont été choisis sur le jeu de réglage seul, puis **figés avant
+  la mesure du jeu de test**, faite une seule fois avec eux. Seule réserve : la liste des leurres s'inspire des erreurs de
+  la référence, mesurée sur ce même jeu de test.
+- **Tout réglage futur exige de nouvelles photos de test** : celles-ci ont déjà servi à deux mesures et ne donneraient plus
+  un chiffre honnête. Elles peuvent rejoindre le jeu de réglage.
+- `monumentProche` reste dans la réponse de service-ia, mais n'est pas affiché dans l'application : le nom n'est juste
+  qu'environ 6 fois sur 10.
+
 ## Anciens résultats sur le jeu de réglage (13/12/2026, 40 photos, seuil 0,60)
 
 | Candidats | Bien reconnus | Mauvais monument | Non reconnus | Faux monuments |

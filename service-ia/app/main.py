@@ -31,9 +31,11 @@ def creer_app(vision=None, sentiment=None) -> FastAPI:
         if vision is None or sentiment is None:
             LOG.info("Chargement des modèles (%s, %s)...", config.MODELE_VISION, config.MODELE_SENTIMENT)
         app.state.vision = vision or ReconnaisseurMonuments.charger(
-            config.MODELE_VISION, config.SEUIL_VISION, config.CLASSES_NEGATIVES)
+            config.MODELE_VISION, config.SEUIL_VISION, config.CLASSES_NEGATIVES,
+            poids_proximite=config.POIDS_PROXIMITE, portee_proximite_m=config.PORTEE_PROXIMITE_M)
         app.state.sentiment = sentiment or AnalyseurSentiment.charger(config.MODELE_SENTIMENT)
-        LOG.info("Modèles prêts (seuil vision %.2f)", app.state.vision.seuil)
+        LOG.info("Modèles prêts (seuil vision %.2f, poids proximité %.2f)", app.state.vision.seuil,
+                 getattr(app.state.vision, "poids_proximite", 0.0))
         yield
 
     app = FastAPI(title="service-ia", version="1.0.0", lifespan=cycle_de_vie)
@@ -46,7 +48,7 @@ def creer_app(vision=None, sentiment=None) -> FastAPI:
     def reconnaitre(
         request: Request,
         image: Annotated[UploadFile, File(description="Photo JPEG/PNG/WebP, 5 Mo au plus")],
-        candidats: Annotated[str, Form(description='JSON [{"code","nom","ville"}]')],
+        candidats: Annotated[str, Form(description='JSON [{"code","nom","ville","distanceMetres"?}]')],
         seuil: Annotated[float | None, Query(ge=0, le=1, description="Évaluation seulement : remplace SEUIL_VISION")] = None,
     ) -> ReponseReconnaissance:
         liste = _lire_candidats(candidats)

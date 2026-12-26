@@ -86,7 +86,7 @@ class ReconnaissanceServiceTest {
     }
 
     private void iaRepond(String code, double score) {
-        when(serviceIa.reconnaitre(PHOTO, List.of(new CandidatMonument("TOUR_HASSAN", "Hassan Tower", "Rabat"))))
+        when(serviceIa.reconnaitre(PHOTO, List.of(new CandidatMonument("TOUR_HASSAN", "Hassan Tower", "Rabat", 120))))
                 .thenReturn(Optional.of(new ResultatReconnaissance(code, score)));
     }
 

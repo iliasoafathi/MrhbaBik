@@ -33,7 +33,7 @@ class ServiceIaClientTest {
     private static final String URL = "http://service-ia:8000";
     private static final byte[] PHOTO = {1, 2, 3};
     private static final List<CandidatMonument> CANDIDATS =
-            List.of(new CandidatMonument("KOUTOUBIA", "Mosquée Koutoubia", "Marrakech"));
+            List.of(new CandidatMonument("KOUTOUBIA", "Mosquée Koutoubia", "Marrakech", 250));
 
     private MockRestServiceServer serveur;
     private ServiceIaClient client;
@@ -53,7 +53,8 @@ class ServiceIaClientTest {
                 .andExpect(content().string(allOf(
                         containsString("name=\"image\"; filename=\"photo\""),
                         containsString("name=\"candidats\""),
-                        containsString("\"code\":\"KOUTOUBIA\""))))
+                        containsString("\"code\":\"KOUTOUBIA\""),
+                        containsString("\"distanceMetres\":250"))))
                 .andRespond(withSuccess("{\"codeMonument\":\"KOUTOUBIA\",\"scoreConfiance\":0.87}",
                         MediaType.APPLICATION_JSON));
 

@@ -13,6 +13,8 @@ class Candidat(BaseModel):
     code: str = Field(min_length=1, max_length=50)
     nom: str = Field(min_length=1, max_length=150)
     ville: str = Field(min_length=1, max_length=100)
+    # Optionnel : distance entre le visiteur et le monument ; absente quand les candidats viennent d'une ville.
+    distanceMetres: int | None = Field(default=None, ge=0)
 
 
 class ReponseReconnaissance(BaseModel):

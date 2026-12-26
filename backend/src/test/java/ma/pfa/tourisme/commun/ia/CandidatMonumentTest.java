@@ -3,6 +3,7 @@ package ma.pfa.tourisme.commun.ia;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import ma.pfa.tourisme.exploration.entity.Monument;
+import ma.pfa.tourisme.exploration.service.MonumentsProches.MonumentProche;
 import ma.pfa.tourisme.exploration.entity.Ville;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -25,7 +26,13 @@ class CandidatMonumentTest {
     @Test
     void leNomAnglaisEstEnvoye() {
         assertThat(CandidatMonument.depuis(tourHassan("Hassan Tower")))
-                .isEqualTo(new CandidatMonument("TOUR_HASSAN", "Hassan Tower", "Rabat"));
+                .isEqualTo(new CandidatMonument("TOUR_HASSAN", "Hassan Tower", "Rabat", null));
+    }
+
+    @Test
+    void laDistanceAuVisiteurEstEnvoyee() {
+        assertThat(CandidatMonument.depuis(new MonumentProche(tourHassan("Hassan Tower"), 340)).distanceMetres())
+                .isEqualTo(340);
     }
 
     @ParameterizedTest

@@ -12,6 +12,13 @@ MODELE_SENTIMENT = os.getenv("MODELE_SENTIMENT", "cardiffnlp/twitter-xlm-roberta
 # Probabilité minimale du meilleur monument pour le reconnaître (calibrée avec evaluation/).
 SEUIL_VISION = float(os.getenv("SEUIL_VISION", "0.6"))
 
+# Pondération par la distance (candidats envoyés avec distanceMetres) : chaque monument perd
+# POIDS_PROXIMITE × (proximité du plus proche − sa proximité) sur son logit, avec proximité = 1 − min(d / PORTEE, 1).
+# Le plus proche ne gagne rien sur les classes négatives : la distance départage les monuments sans rendre une photo
+# quelconque plus « monument ». 0 désactive la pondération. Réglé sur le jeu de réglage d'evaluation/.
+POIDS_PROXIMITE = float(os.getenv("POIDS_PROXIMITE", "0"))
+PORTEE_PROXIMITE_M = float(os.getenv("PORTEE_PROXIMITE_M", "1000"))
+
 # Classes négatives, comparées à la photo en même temps que les monuments candidats. Si l'une d'elles est plus
 # probable que le meilleur monument, la réponse est « aucun monument » (codeMonument null).
 # À garder étroites, pour ne pas rejeter de vraies photos :

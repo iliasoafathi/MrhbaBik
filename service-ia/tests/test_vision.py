@@ -6,7 +6,7 @@ from PIL import Image
 
 from app import config
 from app.schemas import Candidat
-from app.vision import ReconnaisseurMonuments, decider, prompt_monument
+from app.vision import ReconnaisseurMonuments, bonus_proximite, decider, prompt_monument
 
 KOUTOUBIA = Candidat(code="KOUTOUBIA", nom="Mosquée Koutoubia", ville="Marrakech")
 BAHIA = Candidat(code="PALAIS_BAHIA", nom="Palais de la Bahia", ville="Marrakech")
@@ -95,3 +95,23 @@ def test_une_classe_negative_ajoutee_ecarte_la_photo():
     avec_repas = ReconnaisseurMonuments(clip, clip.processeur, 0.0, [RUE, REPAS]).reconnaitre(photo, [BAHIA])
     assert avec_repas.code_monument is None
     assert avec_repas.score_confiance > 0
+
+
+@pytest.mark.parametrize(("distances", "poids", "attendu"), [
+    ([100, 600], 2.0, [0.0, -1.0]),         # le plus proche ne gagne rien, l'autre perd poids × écart de proximité
+    ([600, 100, 1500], 2.0, [-1.0, 0.0, -1.8]),  # au-delà de la portée, proximité nulle
+    ([100, 600], 0.0, [0.0, 0.0]),          # désactivée
+    ([100, None], 2.0, [0.0, 0.0]),         # recherche par ville : pas de distance
+    ([1200, 3000], 2.0, [0.0, 0.0]),        # tous hors de portée : rien ne les départage
+])
+def test_bonus_proximite(distances, poids, attendu):
+    assert bonus_proximite(distances, poids, 1000) == pytest.approx(attendu)
+
+
+def test_la_distance_departage_deux_monuments():
+    clip = FauxClip(image=(1.0, 0.98, 0.0))  # un peu plus proche de KOUTOUBIA que de BAHIA
+    photo = Image.new("RGB", (8, 8))
+    loin, pres = KOUTOUBIA.model_copy(update={"distanceMetres": 900}), BAHIA.model_copy(update={"distanceMetres": 50})
+    sans = ReconnaisseurMonuments(clip, clip.processeur, 0.0, [RUE]).reconnaitre(photo, [loin, pres])
+    avec = ReconnaisseurMonuments(clip, clip.processeur, 0.0, [RUE], poids_proximite=3.0).reconnaitre(photo, [loin, pres])
+    assert sans.code_monument == "KOUTOUBIA" and avec.code_monument == "PALAIS_BAHIA"

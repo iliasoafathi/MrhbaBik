@@ -8,14 +8,17 @@ import httpx
 import pytest
 from PIL import Image
 
-from evaluation.evaluer_reconnaissance import (DOSSIER, Mesure, candidat, ecrire_csv, evaluer, lister_photos, resume,
-                                               taux, voisins)
+from evaluation.evaluer_reconnaissance import (DOSSIER, Mesure, Photo, candidat, distance_km, ecrire_csv,
+                                               erreurs_par_type, evaluer, indicateurs, ligne_tableau, lire_types,
+                                               lister_photos, matrice_confusion, position_simulee, resume, taux,
+                                               voisins)
 
 MONUMENTS = json.loads((DOSSIER / "monuments.json").read_text(encoding="utf-8"))
 
 
-def mesure(attendu, code_brut, score):
-    return Mesure("p.jpg", "aucun" if attendu == "AUCUN" else "monument", attendu, "Marrakech", "A,B", code_brut, score, 100)
+def mesure(attendu, code_brut, score, type_photo="exterieur"):
+    return Mesure("p.jpg", "aucun" if attendu == "AUCUN" else "monument", type_photo, attendu, "Marrakech", "A,B",
+                  code_brut, score, 100)
 
 
 def test_resultat_selon_le_seuil():
@@ -45,13 +48,13 @@ def test_evaluation_complete(tmp_path, capsys):
     erreurs = capsys.readouterr().err
     assert "INCONNU" in erreurs and "SELFIE_AUCUN" in erreurs
     assert len([m for m in mesures if m.attendu == "AUCUN"]) == len(villes)
-    assert [(m.type, m.ville) for m in mesures if m.attendu == "KOUTOUBIA"] == [
+    assert [(m.genre, m.ville) for m in mesures if m.attendu == "KOUTOUBIA"] == [
         ("monument", "Marrakech"), ("selfie", "Marrakech")]
     assert all(a.url.params["seuil"] == "0" for a in appels)
 
     ecrire_csv(mesures, 0.6, tmp_path / "r" / "r.csv")
     lignes = (tmp_path / "r" / "r.csv").read_text(encoding="utf-8-sig").splitlines()
-    assert lignes[0] == "photo;type;attendu;ville;candidats;code_brut;score;temps_ms;predit;resultat"
+    assert lignes[0] == "photo;genre;type_photo;attendu;ville;candidats;code_brut;score;temps_ms;monument_proche;predit;resultat"
     assert len(lignes) == len(mesures) + 1
     texte = resume(mesures, 0.6)
     assert "1 monuments, 1 selfies, 6 sans monument" in texte
@@ -59,7 +62,7 @@ def test_evaluation_complete(tmp_path, capsys):
 
 
 def test_les_selfies_ont_leur_propre_taux():
-    selfie = Mesure("s.jpg", "selfie", "KOUTOUBIA", "Marrakech", "A,B", "", 0.2, 100)
+    selfie = Mesure("s.jpg", "selfie", "selfie", "KOUTOUBIA", "Marrakech", "A,B", "", 0.2, 100)
     ligne = next(l for l in resume([mesure("KOUTOUBIA", "KOUTOUBIA", 0.9), selfie], 0.6).splitlines() if " *" in l)
     assert ligne.split() == ["0.60", "*", "100", "%", "0", "%", "0", "%", "0", "%", "-"]
 
@@ -93,6 +96,12 @@ def test_le_candidat_porte_le_nom_anglais():
     assert candidat({**m, "nomAnglais": None})["nom"] == "Tour Hassan"
 
 
+def test_le_candidat_porte_la_distance_quand_la_position_est_connue():
+    koutoubia, tombeaux = (next(m for m in MONUMENTS if m["code"] == c) for c in ("KOUTOUBIA", "TOMBEAUX_SAADIENS"))
+    assert candidat(koutoubia, koutoubia)["distanceMetres"] == 0
+    assert candidat(tombeaux, koutoubia)["distanceMetres"] == round(distance_km(koutoubia, tombeaux) * 1000) > 500
+
+
 def test_evaluation_avec_filtre_gps(tmp_path):
     for dossier in ["TOUR_HASSAN", "AUCUN"]:
         (tmp_path / dossier).mkdir()
@@ -104,3 +113,51 @@ def test_evaluation_avec_filtre_gps(tmp_path):
     assert [m.candidats for m in mesures if m.attendu == "TOUR_HASSAN"] == ["TOUR_HASSAN"]
     groupes = [m.candidats for m in mesures if m.attendu == "AUCUN"]
     assert len(groupes) == len(set(groupes)) > 6  # chaque voisinage une seule fois
+
+
+def test_types_lus_dans_sources_et_jeu_de_test_ignore(tmp_path):
+    sources = tmp_path / "sources.csv"
+    sources.write_text("\ufefffichier;type;jeu\nKOUTOUBIA/a.jpg;nuit;reglage\n", encoding="utf-8")
+    assert lire_types(sources) == {"KOUTOUBIA/a.jpg": "nuit"}
+    for dossier in ["KOUTOUBIA", "test"]:
+        (tmp_path / dossier).mkdir()
+        Image.new("RGB", (8, 8)).save(tmp_path / dossier / "a.jpg")
+    photos = lister_photos(tmp_path, {"KOUTOUBIA"}, lire_types(sources))
+    assert [(p.attendu, p.type_photo) for p in photos] == [("KOUTOUBIA", "nuit")]
+
+
+def test_matrice_de_confusion_et_erreurs_par_type():
+    mesures = [mesure("KOUTOUBIA", "KOUTOUBIA", 0.9), mesure("KOUTOUBIA", "PALAIS_BAHIA", 0.9, "nuit"),
+               mesure("AUCUN", "KOUTOUBIA", 0.9, "interieur"), mesure("AUCUN", "", 0.2)]
+    etiquettes, comptes = matrice_confusion(mesures, 0.6)
+    assert etiquettes == ["KOUTOUBIA", "PALAIS_BAHIA", "AUCUN"]
+    assert comptes == {("KOUTOUBIA", "KOUTOUBIA"): 1, ("KOUTOUBIA", "PALAIS_BAHIA"): 1,
+                       ("AUCUN", "KOUTOUBIA"): 1, ("AUCUN", "AUCUN"): 1}
+    lignes = {l.split()[0]: l.split()[1:] for l in erreurs_par_type(mesures, 0.6).splitlines()[1:]}
+    assert lignes == {"exterieur": ["2", "2", "0", "0", "0"], "interieur": ["1", "0", "0", "0", "1"],
+                      "nuit": ["1", "0", "0", "1", "0"]}
+
+
+def test_ligne_du_tableau_comparatif():
+    mesures = [mesure("KOUTOUBIA", "KOUTOUBIA", 0.9), mesure("KOUTOUBIA", "PALAIS_BAHIA", 0.9),
+               mesure("AUCUN", "KOUTOUBIA", 0.9), mesure("AUCUN", "", 0.2)]
+    assert ligne_tableau("0. Référence", "test", "gps", indicateurs(mesures, 0.6)) == (
+        "| 0. Référence | test | gps | 50 % (1/2) | 50 % (2/4) | 100 ms |")
+
+
+def test_position_simulee_reproductible_et_dans_le_rayon():
+    koutoubia = next(m for m in MONUMENTS if m["code"] == "KOUTOUBIA")
+    a, b = position_simulee(koutoubia, 150, "x"), position_simulee(koutoubia, 150, "x")
+    assert a == b != position_simulee(koutoubia, 150, "y")
+    assert all(distance_km(koutoubia, position_simulee(koutoubia, 150, str(i))) <= 0.1501 for i in range(200))
+    assert position_simulee(koutoubia, 0, "x") == pytest.approx({k: koutoubia[k] for k in ("latitude", "longitude")})
+
+
+def test_evaluation_gps_avec_bruit(tmp_path):
+    (tmp_path / "KOUTOUBIA").mkdir()
+    Image.new("RGB", (64, 64)).save(tmp_path / "KOUTOUBIA" / "a.jpg")
+    service = httpx.MockTransport(lambda _: httpx.Response(200, json={"codeMonument": None, "scoreConfiance": 0.1}))
+    with httpx.Client(base_url="http://ia", transport=service) as client:
+        mesures = evaluer(client, [Photo("monument", "KOUTOUBIA", tmp_path / "KOUTOUBIA" / "a.jpg")], MONUMENTS,
+                          1.0, 150)
+    assert len(mesures) == 1 and "KOUTOUBIA" in mesures[0].candidats.split(",")

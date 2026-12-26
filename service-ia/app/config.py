@@ -1,5 +1,6 @@
 """Configuration par variables d'environnement."""
 
+import json
 import os
 
 # Sans cette option, transformers télécharge en arrière-plan une seconde copie (safetensors) de chaque modèle
@@ -11,6 +12,13 @@ MODELE_SENTIMENT = os.getenv("MODELE_SENTIMENT", "cardiffnlp/twitter-xlm-roberta
 
 # Probabilité minimale du meilleur monument pour le reconnaître (calibrée avec evaluation/).
 SEUIL_VISION = float(os.getenv("SEUIL_VISION", "0.6"))
+
+# Pondération par la distance (candidats envoyés avec distanceMetres) : chaque monument perd
+# POIDS_PROXIMITE × (proximité du plus proche − sa proximité) sur son logit, avec proximité = 1 − min(d / PORTEE, 1).
+# Le plus proche ne gagne rien sur les classes négatives : la distance départage les monuments sans rendre une photo
+# quelconque plus « monument ». 0 désactive la pondération. Réglé sur le jeu de réglage d'evaluation/.
+POIDS_PROXIMITE = float(os.getenv("POIDS_PROXIMITE", "4"))
+PORTEE_PROXIMITE_M = float(os.getenv("PORTEE_PROXIMITE_M", "1000"))
 
 # Classes négatives, comparées à la photo en même temps que les monuments candidats. Si l'une d'elles est plus
 # probable que le meilleur monument, la réponse est « aucun monument » (codeMonument null).
@@ -28,6 +36,27 @@ CLASSES_NEGATIVES = [
     "a screenshot",
     "a blank image",
 ]
+
+# Leurres : monuments marocains connus mais absents de la base, ajoutés à chaque comparaison comme classes négatives
+# nommées (même prompt qu'un candidat). Si l'un d'eux l'emporte, codeMonument est null et monumentProche donne son nom.
+# Des noms précis plutôt qu'une classe « autre monument marocain », qui rejetterait aussi nos monuments.
+# Variable d'environnement : JSON [{"nom", "ville"}] ; [] désactive les leurres. Noms en anglais, comme les candidats.
+MONUMENTS_LEURRES = json.loads(os.getenv("MONUMENTS_LEURRES") or "null")
+if MONUMENTS_LEURRES is None:
+    MONUMENTS_LEURRES = [
+        {"nom": "Bab Agnaou Gate", "ville": "Marrakech"},
+        {"nom": "El Badi Palace", "ville": "Marrakech"},
+        {"nom": "Menara Gardens Pavilion", "ville": "Marrakech"},
+        {"nom": "Majorelle Garden", "ville": "Marrakech"},
+        {"nom": "Mausoleum of Mohammed V", "ville": "Rabat"},
+        {"nom": "Chellah", "ville": "Rabat"},
+        {"nom": "Skala de la Kasbah ramparts", "ville": "Essaouira"},
+        {"nom": "Skala du Port fortress", "ville": "Essaouira"},
+    ]
+
+# Marge retirée du logit de chaque leurre : il doit ressembler nettement plus à la photo que nos monuments pour
+# l'emporter. Sans marge, Bab Mansour est pris pour Bab Agnaou et la moitié des monuments sont perdus.
+MARGE_LEURRES = float(os.getenv("MARGE_LEURRES", "3"))
 
 # Photo : 5 Mo au plus (ENF-09).
 TAILLE_MAX_IMAGE = 5 * 1024 * 1024

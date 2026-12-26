@@ -51,7 +51,7 @@ public class ReconnaissanceService {
 
         List<Monument> monuments = proches.monuments();
         Optional<ResultatReconnaissance> resultat =
-                serviceIa.reconnaitre(photo, monuments.stream().map(CandidatMonument::depuis).toList());
+                serviceIa.reconnaitre(photo, proches.liste().stream().map(CandidatMonument::depuis).toList());
         if (resultat.isEmpty()) {
             return new ReconnaissanceDto(StatutReconnaissance.SERVICE_INDISPONIBLE, null, null,
                     monumentService.versDtos(proches));

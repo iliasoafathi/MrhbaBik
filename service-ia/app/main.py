@@ -14,7 +14,7 @@ from PIL import Image, ImageOps, UnidentifiedImageError
 from pydantic import TypeAdapter, ValidationError
 
 from app import config
-from app.schemas import Candidat, ReponseReconnaissance, ReponseSentiment, RequeteSentiment, Sante
+from app.schemas import Candidat, Leurre, ReponseReconnaissance, ReponseSentiment, RequeteSentiment, Sante
 from app.sentiment import AnalyseurSentiment
 from app.vision import ReconnaisseurMonuments
 
@@ -31,9 +31,12 @@ def creer_app(vision=None, sentiment=None) -> FastAPI:
         if vision is None or sentiment is None:
             LOG.info("Chargement des modèles (%s, %s)...", config.MODELE_VISION, config.MODELE_SENTIMENT)
         app.state.vision = vision or ReconnaisseurMonuments.charger(
-            config.MODELE_VISION, config.SEUIL_VISION, config.CLASSES_NEGATIVES)
+            config.MODELE_VISION, config.SEUIL_VISION, config.CLASSES_NEGATIVES,
+            leurres=[Leurre(**l) for l in config.MONUMENTS_LEURRES], marge_leurres=config.MARGE_LEURRES,
+            poids_proximite=config.POIDS_PROXIMITE, portee_proximite_m=config.PORTEE_PROXIMITE_M)
         app.state.sentiment = sentiment or AnalyseurSentiment.charger(config.MODELE_SENTIMENT)
-        LOG.info("Modèles prêts (seuil vision %.2f)", app.state.vision.seuil)
+        LOG.info("Modèles prêts (seuil vision %.2f, poids proximité %.2f)", app.state.vision.seuil,
+                 getattr(app.state.vision, "poids_proximite", 0.0))
         yield
 
     app = FastAPI(title="service-ia", version="1.0.0", lifespan=cycle_de_vie)
@@ -42,18 +45,20 @@ def creer_app(vision=None, sentiment=None) -> FastAPI:
     def sante() -> Sante:
         return Sante(status="ok")
 
-    @app.post("/recognize", response_model=ReponseReconnaissance)
+    # monumentProche est absent du JSON quand aucun leurre ne gagne : la réponse reste celle des versions précédentes.
+    @app.post("/recognize", response_model=ReponseReconnaissance, response_model_exclude_unset=True)
     def reconnaitre(
         request: Request,
         image: Annotated[UploadFile, File(description="Photo JPEG/PNG/WebP, 5 Mo au plus")],
-        candidats: Annotated[str, Form(description='JSON [{"code","nom","ville"}]')],
+        candidats: Annotated[str, Form(description='JSON [{"code","nom","ville","distanceMetres"?}]')],
         seuil: Annotated[float | None, Query(ge=0, le=1, description="Évaluation seulement : remplace SEUIL_VISION")] = None,
     ) -> ReponseReconnaissance:
         liste = _lire_candidats(candidats)
         photo = _lire_image(image)
         decision = request.app.state.vision.reconnaitre(photo, liste, seuil)
+        leurre = {"monumentProche": decision.monument_proche} if decision.monument_proche else {}
         return ReponseReconnaissance(codeMonument=decision.code_monument,
-                                     scoreConfiance=round(decision.score_confiance, 4))
+                                     scoreConfiance=round(decision.score_confiance, 4), **leurre)
 
     @app.post("/sentiment", response_model=ReponseSentiment)
     def sentiment_texte(request: Request, requete: RequeteSentiment) -> ReponseSentiment:

@@ -19,6 +19,19 @@ export interface LieuProximiteDto {
   statutOuverture: StatutOuverture;
 }
 
+export interface LieuDetailDto {
+  id: number;
+  nom: string;
+  categorie: CategorieLieu | null;
+  monument: boolean;
+  adresse: string | null;
+  ville: string;
+  latitude: number;
+  longitude: number;
+  horaires: string | null;
+  statutOuverture: StatutOuverture;
+}
+
 export interface FavoriDto {
   lieuId: number;
   nom: string;
@@ -106,6 +119,11 @@ export function libelleTypeActivite(type: TypeActivite): string {
 
 export function iconeTypeActivite(type: TypeActivite): string {
   return TYPES_ACTIVITE.find((t) => t.code === type)?.icone ?? 'local_activity';
+}
+
+/** Page d'un lieu : fiche culturelle pour un monument, détail Explorer sinon. */
+export function lienLieu(id: number, monument: boolean): string {
+  return monument ? `/monuments/${id}` : `/explorer/lieux/${id}`;
 }
 
 /** « 850 m », « 1,2 km », « 12 km ». */

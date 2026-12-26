@@ -70,3 +70,76 @@ sequenceDiagram
 - **Ville choisie :** tous ses monuments sont candidats, car certains sont à plus de 1 km de son centre.
 - **Pas de transaction pendant l'appel à l'IA :** la connexion à la base n'est pas occupée pendant l'analyse.
 - **Choix manuel :** il ouvre la fiche, mais la tentative enregistrée reste « non reconnue ».
+
+## Publier un avis (EF-29)
+
+```mermaid
+sequenceDiagram
+    actor V as Voyageur
+    participant N as Page du lieu (navigateur)
+    participant C as AvisController
+    participant S as AvisService
+    participant IA as service-ia
+    participant BD as PostgreSQL
+
+    opt Visiteur non connecté
+        V->>N: Donner mon avis
+        N-->>V: connexion, puis retour sur le lieu, formulaire ouvert
+    end
+    V->>N: redigerAvis(texte, note)
+    N->>C: publierAvis(idLieu, texte, note)<br/>POST /api/lieux/{idLieu}/avis
+    C->>C: verifierSession (JWT, rôle VOYAGEUR)
+    C->>C: validerContenu (note 1 à 5, texte de 10 à 1000 caractères)
+
+    alt contenu invalide
+        C-->>N: erreur 400
+        N-->>V: afficherErreur
+    else contenu valide
+        C->>S: publierAvis(email, idLieu, texte, note)
+        S->>BD: lieu existant ? avis déjà publié par ce voyageur ?
+        alt avis déjà publié sur ce lieu
+            S-->>N: erreur 409
+            N-->>V: afficherErreur
+        else premier avis sur ce lieu
+            S->>IA: POST /sentiment (texte)
+            alt IA disponible
+                IA-->>S: {sentiment, score}
+            else IA arrêtée ou trop lente
+                IA--xS: erreur ou délai dépassé
+                S->>S: sentiment et score vides
+            end
+            S->>BD: insertAvis
+            S->>BD: noteMoyenne recalculée
+            BD-->>S: noteMoyenne, nombreAvis
+            S-->>N: avisPublie(badge)
+            N-->>V: afficherAvis (badge Positif, Neutre, Négatif ou « Non analysé »)
+        end
+    end
+```
+
+- **L'IA ne bloque jamais la publication :** en cas de panne, l'avis est publié avec le badge « Non analysé ».
+- **Pas de transaction pendant l'appel à l'IA**, comme pour la reconnaissance.
+- **Note moyenne non stockée :** elle est recalculée par requête à chaque lecture (`/noteMoyenne` est dérivé).
+- **Un seul avis par voyageur et par lieu :** garanti par la base (`uk_avis_voyageur_lieu`), même en cas de double envoi.
+
+### Réanalyse des avis non analysés (tâche planifiée)
+
+```mermaid
+sequenceDiagram
+    participant T as ReanalyseAvis (toutes les 10 min)
+    participant BD as PostgreSQL
+    participant IA as service-ia
+
+    T->>BD: prochain lot d'avis sans sentiment (20 au plus)
+    BD-->>T: avis
+    loop chaque avis du lot
+        T->>IA: POST /sentiment (texte)
+        alt IA disponible
+            IA-->>T: {sentiment, score}
+            T->>BD: enregistrer si l'avis n'a pas changé entre-temps
+        else IA indisponible
+            IA--xT: erreur ou délai dépassé
+            T->>T: arrêter le lot, nouvel essai au prochain passage
+        end
+    end
+```

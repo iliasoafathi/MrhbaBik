@@ -38,3 +38,8 @@ app:
   ia:
     # Micro-service IA (docker compose up service-ia). Sans lui : SPRING_PROFILES_ACTIVE=dev,mock (réponses factices).
     url: ${SERVICE_IA_URL:http://localhost:8000}
+  avis:
+    reanalyse:
+      # Avis publiés pendant une panne de l'IA : nouvel essai périodique, par petits lots.
+      intervalle: ${REANALYSE_AVIS_INTERVALLE:10m}
+      taille-lot: ${REANALYSE_AVIS_TAILLE_LOT:20}

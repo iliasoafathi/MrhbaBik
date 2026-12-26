@@ -66,7 +66,7 @@ Le MVP couvre 33 exigences réparties sur six modules ; chaque exigence correspo
 | EF-27 | M4 Vision IA | Afficher la fiche culturelle si le score atteint le seuil, sinon proposer une recherche manuelle | Visiteur |
 | EF-28 | M5 Avis IA | Consulter les avis d'un lieu avec badge et filtre par sentiment | Visiteur |
 | EF-29 | M5 Avis IA | Publier un avis analysé automatiquement (positif, neutre, négatif) | Voyageur |
-| EF-30 | M5 Avis IA | Supprimer son propre avis | Voyageur |
+| EF-30 | M5 Avis IA | Modifier ou supprimer son propre avis (un seul avis par lieu) | Voyageur |
 | EF-31 | Administration | Gérer le contenu : lieux, monuments, activités, événements, numéros d'urgence, plats | Admin |
 | EF-32 | Administration | Consulter l'ensemble des avis, sans modification ni suppression | Admin |
 | EF-33 | Administration | Consulter les statistiques des sentiments, filtrées par lieu et période | Admin |

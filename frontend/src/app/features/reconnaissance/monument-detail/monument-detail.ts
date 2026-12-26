@@ -7,14 +7,15 @@ import { FicheMonument } from '../fiche/fiche';
 import { FicheMonumentDto } from '../reconnaissance.models';
 import { ReconnaissanceService } from '../reconnaissance.service';
 
-/** Fiche d'un monument choisi manuellement (EF-27). */
+/** Fiche d'un monument choisi manuellement (EF-27) ou ouvert depuis Explorer. */
 @Component({
   selector: 'app-monument-detail',
   imports: [RouterLink, MatButtonModule, MatIconModule, FicheMonument],
   template: `
     <section class="section detail">
-      <a mat-button routerLink="/scanner" class="retour">
-        <mat-icon aria-hidden="true">arrow_back</mat-icon>Retour au scanner
+      <a mat-button [routerLink]="depuisExplorer ? '/explorer' : '/scanner'" class="retour">
+        <mat-icon aria-hidden="true">arrow_back</mat-icon
+        >{{ depuisExplorer ? 'Retour aux lieux' : 'Retour au scanner' }}
       </a>
       @if (erreur(); as message) {
         <div class="bloc-erreur">
@@ -45,7 +46,9 @@ import { ReconnaissanceService } from '../reconnaissance.service';
 })
 export class MonumentDetail implements OnInit {
   private readonly api = inject(ReconnaissanceService);
-  private readonly id = Number(inject(ActivatedRoute).snapshot.paramMap.get('id'));
+  private readonly route = inject(ActivatedRoute).snapshot;
+  private readonly id = Number(this.route.paramMap.get('id'));
+  protected readonly depuisExplorer = this.route.queryParamMap.get('depuis') === 'explorer';
 
   protected readonly fiche = signal<FicheMonumentDto | null>(null);
   protected readonly erreur = signal<string | null>(null);

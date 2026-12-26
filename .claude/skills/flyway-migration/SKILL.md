@@ -20,7 +20,7 @@ description: Écrire une migration de base de données Flyway (création ou modi
 - Énumérations stockées en `VARCHAR` (cohérent avec `EnumType.STRING`).
 - Colonne géographique : `geom geometry(Point, 4326)` + `CREATE INDEX idx_<table>_geom ON <table> USING GIST (geom);`
 - Compositions : `ON DELETE CASCADE` sur les clés étrangères des parties (jour_itineraire, activite_programmee).
-- Contraintes : `duree_jours BETWEEN 1 AND 14`, `note BETWEEN 1 AND 5`, unicité `(voyageur_id, lieu_id)` sur favori,
+- Contraintes : `duree_jours BETWEEN 1 AND 14`, `note BETWEEN 1 AND 5`, unicité `(voyageur_id, lieu_id)` sur favori et avis,
   unicité de l'email utilisateur.
 - Héritage JOINED : table `utilisateur` + tables `voyageur`, `administrateur` (même id) ; idem `lieu` / `monument`.
 

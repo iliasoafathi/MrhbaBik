@@ -10,6 +10,7 @@ import {
   FavoriDto,
   FiltreLieu,
   FiltresActivites,
+  LieuDetailDto,
   LieuProximiteDto,
 } from './exploration.models';
 
@@ -42,6 +43,10 @@ export class ExplorationService {
       params = params.set('categorie', categorie);
     }
     return this.http.get<Page<LieuProximiteDto>>('/api/lieux/proximite', { params });
+  }
+
+  lieu(id: number): Observable<LieuDetailDto> {
+    return this.http.get<LieuDetailDto>(`/api/lieux/${id}`);
   }
 
   /** EF-22 : catalogue filtré. */

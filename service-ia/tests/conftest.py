@@ -18,12 +18,14 @@ class FausseVision:
 
     def __init__(self):
         self.probabilites = [0.9, 0.05, 0.05]
+        self.leurres = []
         self.image = None
         self.candidats = None
 
     def reconnaitre(self, image, candidats, seuil=None):
         self.image, self.candidats = image, candidats
-        return decider(self.probabilites, [c.code for c in candidats], self.seuil if seuil is None else seuil)
+        return decider(self.probabilites, [c.code for c in candidats], self.seuil if seuil is None else seuil,
+                       self.leurres)
 
 
 class FauxSentiment:

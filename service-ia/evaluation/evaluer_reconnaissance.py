@@ -72,6 +72,7 @@ class Mesure:
     code_brut: str  # meilleur monument sans seuil ; vide si une classe négative l'emporte
     score: float
     temps_ms: int
+    monument_proche: str = ""  # leurre gagnant : monument connu, absent de la base
 
     def predit(self, seuil: float) -> str:
         return self.code_brut if self.code_brut and self.score >= seuil else AUCUN
@@ -277,9 +278,10 @@ def voisins(position: dict, monuments: list[dict], rayon_km: float | None, ville
     return sorted(proches, key=lambda m: distance_km(position, m))
 
 
-def candidat(monument: dict) -> dict:
-    """Candidat tel que l'envoie le back-end : nom anglais, sinon nom français."""
-    return {"code": monument["code"], "nom": monument.get("nomAnglais") or monument["nom"], "ville": monument["ville"]}
+def candidat(monument: dict, position: dict | None = None) -> dict:
+    """Candidat tel que l'envoie le back-end : nom anglais, sinon nom français ; distance si la position est connue."""
+    c = {"code": monument["code"], "nom": monument.get("nomAnglais") or monument["nom"], "ville": monument["ville"]}
+    return c if position is None else {**c, "distanceMetres": round(distance_km(position, monument) * 1000)}
 
 
 def evaluer(client: httpx.Client, photos: list[Photo], monuments: list[dict], rayon_km: float | None = None,
@@ -287,21 +289,21 @@ def evaluer(client: httpx.Client, photos: list[Photo], monuments: list[dict], ra
     par_code = {m["code"]: m for m in monuments}
     villes = {m["ville"]: voisins(m, monuments, None) for m in monuments}
 
-    def groupes_de(photo: Photo) -> list[tuple[str, list[dict]]]:
-        """(ville, candidats) pour chaque appel : un seul pour une photo de monument, tous les lieux pour AUCUN."""
+    def groupes_de(photo: Photo) -> list[tuple[str, list[dict], dict | None]]:
+        """(ville, candidats, position) pour chaque appel : un seul pour une photo de monument, tous les lieux pour AUCUN."""
         depart = monuments if photo.attendu == AUCUN else [par_code[photo.attendu]]
         if rayon_km is None:
-            return list({m["ville"]: (m["ville"], villes[m["ville"]]) for m in depart}.values())
+            return list({m["ville"]: (m["ville"], villes[m["ville"]], None) for m in depart}.values())
         groupes = {}
         for m in depart:
             position = position_simulee(m, bruit_m, f"{photo.chemin.parent.name}/{photo.chemin.name}/{m['code']}")
             groupe = voisins(position, monuments, rayon_km)
-            groupes.setdefault(codes(groupe), (m["ville"], groupe))
+            groupes.setdefault(codes(groupe), (m["ville"], groupe, position))
         return [g for g in groupes.values() if g[1]]
 
-    def appeler(octets: bytes, groupe: list[dict]) -> dict:
+    def appeler(octets: bytes, groupe: list[dict], position: dict | None) -> dict:
         reponse = client.post("/recognize", params={"seuil": 0}, files={"image": ("photo.jpg", octets, "image/jpeg")},
-                              data={"candidats": json.dumps([candidat(m) for m in groupe])})
+                              data={"candidats": json.dumps([candidat(m, position) for m in groupe])})
         reponse.raise_for_status()
         return reponse.json()
 
@@ -313,16 +315,16 @@ def evaluer(client: httpx.Client, photos: list[Photo], monuments: list[dict], ra
         except OSError:
             print(f"Photo illisible, ignorée : {photo.chemin}", file=sys.stderr)
             continue
-        for ville, groupe in groupes_de(photo):
+        for ville, groupe, position in groupes_de(photo):
             if codes(groupe) not in chauffees:  # encodage initial des prompts du groupe : hors mesure
-                appeler(octets, groupe)
+                appeler(octets, groupe, position)
                 chauffees.add(codes(groupe))
             debut = time.perf_counter()
-            r = appeler(octets, groupe)
+            r = appeler(octets, groupe, position)
             duree = time.perf_counter() - debut
             mesures.append(Mesure(f"{photo.chemin.parent.name}/{photo.chemin.name}", photo.genre, photo.type_photo,
                                   photo.attendu, ville, codes(groupe), r["codeMonument"] or "", r["scoreConfiance"],
-                                  round(duree * 1000)))
+                                  round(duree * 1000), r.get("monumentProche") or ""))
     return mesures
 
 

@@ -1,5 +1,6 @@
 """Configuration par variables d'environnement."""
 
+import json
 import os
 
 # Sans cette option, transformers télécharge en arrière-plan une seconde copie (safetensors) de chaque modèle
@@ -35,6 +36,27 @@ CLASSES_NEGATIVES = [
     "a screenshot",
     "a blank image",
 ]
+
+# Leurres : monuments marocains connus mais absents de la base, ajoutés à chaque comparaison comme classes négatives
+# nommées (même prompt qu'un candidat). Si l'un d'eux l'emporte, codeMonument est null et monumentProche donne son nom.
+# Des noms précis plutôt qu'une classe « autre monument marocain », qui rejetterait aussi nos monuments.
+# Variable d'environnement : JSON [{"nom", "ville"}] ; [] désactive les leurres. Noms en anglais, comme les candidats.
+MONUMENTS_LEURRES = json.loads(os.getenv("MONUMENTS_LEURRES") or "null")
+if MONUMENTS_LEURRES is None:
+    MONUMENTS_LEURRES = [
+        {"nom": "Bab Agnaou Gate", "ville": "Marrakech"},
+        {"nom": "El Badi Palace", "ville": "Marrakech"},
+        {"nom": "Menara Gardens Pavilion", "ville": "Marrakech"},
+        {"nom": "Majorelle Garden", "ville": "Marrakech"},
+        {"nom": "Mausoleum of Mohammed V", "ville": "Rabat"},
+        {"nom": "Chellah", "ville": "Rabat"},
+        {"nom": "Skala de la Kasbah ramparts", "ville": "Essaouira"},
+        {"nom": "Skala du Port fortress", "ville": "Essaouira"},
+    ]
+
+# Marge retirée du logit de chaque leurre : il doit ressembler nettement plus à la photo que nos monuments pour
+# l'emporter. Sans marge, Bab Mansour est pris pour Bab Agnaou et la moitié des monuments sont perdus.
+MARGE_LEURRES = float(os.getenv("MARGE_LEURRES", "3"))
 
 # Photo : 5 Mo au plus (ENF-09).
 TAILLE_MAX_IMAGE = 5 * 1024 * 1024

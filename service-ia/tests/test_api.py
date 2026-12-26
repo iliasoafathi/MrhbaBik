@@ -39,6 +39,11 @@ def test_recognize_sans_monument_renvoie_null(client, vision):
     assert envoyer(client).json() == {"codeMonument": None, "scoreConfiance": 0.2}
 
 
+def test_recognize_donne_le_nom_du_leurre_gagnant(client, vision):
+    vision.leurres, vision.probabilites = ["Bab Agnaou Gate"], [0.2, 0.1, 0.6, 0.1]
+    assert envoyer(client).json() == {"codeMonument": None, "scoreConfiance": 0.2, "monumentProche": "Bab Agnaou Gate"}
+
+
 def test_recognize_seuil_d_evaluation(client, vision):
     vision.probabilites = [0.5, 0.2, 0.3]
     assert envoyer(client).json()["codeMonument"] is None

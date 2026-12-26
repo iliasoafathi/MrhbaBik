@@ -54,7 +54,7 @@ def test_evaluation_complete(tmp_path, capsys):
 
     ecrire_csv(mesures, 0.6, tmp_path / "r" / "r.csv")
     lignes = (tmp_path / "r" / "r.csv").read_text(encoding="utf-8-sig").splitlines()
-    assert lignes[0] == "photo;genre;type_photo;attendu;ville;candidats;code_brut;score;temps_ms;predit;resultat"
+    assert lignes[0] == "photo;genre;type_photo;attendu;ville;candidats;code_brut;score;temps_ms;monument_proche;predit;resultat"
     assert len(lignes) == len(mesures) + 1
     texte = resume(mesures, 0.6)
     assert "1 monuments, 1 selfies, 6 sans monument" in texte
@@ -94,6 +94,12 @@ def test_le_candidat_porte_le_nom_anglais():
     m = {"code": "TOUR_HASSAN", "nom": "Tour Hassan", "nomAnglais": "Hassan Tower", "ville": "Rabat", "latitude": 34.0}
     assert candidat(m) == {"code": "TOUR_HASSAN", "nom": "Hassan Tower", "ville": "Rabat"}
     assert candidat({**m, "nomAnglais": None})["nom"] == "Tour Hassan"
+
+
+def test_le_candidat_porte_la_distance_quand_la_position_est_connue():
+    koutoubia, tombeaux = (next(m for m in MONUMENTS if m["code"] == c) for c in ("KOUTOUBIA", "TOMBEAUX_SAADIENS"))
+    assert candidat(koutoubia, koutoubia)["distanceMetres"] == 0
+    assert candidat(tombeaux, koutoubia)["distanceMetres"] == round(distance_km(koutoubia, tombeaux) * 1000) > 500
 
 
 def test_evaluation_avec_filtre_gps(tmp_path):

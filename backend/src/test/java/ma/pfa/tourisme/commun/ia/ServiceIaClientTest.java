@@ -65,7 +65,8 @@ class ServiceIaClientTest {
     @Test
     void unMonumentNonReconnuNEstPasUnePanne() {
         serveur.expect(requestTo(URL + "/recognize")).andRespond(
-                withSuccess("{\"codeMonument\":null,\"scoreConfiance\":0.31}", MediaType.APPLICATION_JSON));
+                withSuccess("{\"codeMonument\":null,\"scoreConfiance\":0.31,\"monumentProche\":\"Bab Agnaou Gate\"}",
+                        MediaType.APPLICATION_JSON));  // monumentProche : champ optionnel, encore ignoré
 
         assertThat(client.reconnaitre(PHOTO, CANDIDATS)).contains(new ResultatReconnaissance(null, 0.31));
     }

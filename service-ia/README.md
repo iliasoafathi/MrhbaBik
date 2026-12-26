@@ -15,6 +15,8 @@ $env:HF_HOME = "D:/HFCache"
 .venv\Scripts\python -m uvicorn app.main:app --port 8000
 ```
 
+Sans `HF_HOME`, les modèles sont cherchés dans le profil Windows (`.cache` sur C:) et retéléchargés.
+
 Hôte Linux : le dossier monté doit appartenir à l'utilisateur du conteneur (`chown 1000 <dossier>`).
 
 `POST /recognize` accepte un paramètre facultatif `?seuil=` qui remplace `SEUIL_VISION` : il est réservé au script
@@ -55,3 +57,13 @@ La photo est comparée aux monuments candidats et aux classes de `CLASSES_NEGATI
 ordinaire, portrait sans bâtiment, pièce moderne, nourriture, paysage naturel, capture d'écran, image vide. Si l'une
 d'elles l'emporte, `codeMonument` est null. Les garder étroites : un selfie devant un monument ou l'intérieur d'une
 médersa doivent rester reconnus. Après une modification, relancer les tests `modeles` et l'évaluation.
+
+## Leurres et distance
+
+- `MONUMENTS_LEURRES` : monuments connus mais absents de la base (Bab Agnaou, El Badi...), comparés à la photo comme des
+  classes négatives nommées. Si l'un d'eux l'emporte, `codeMonument` est null et la réponse contient `monumentProche`, son
+  nom ; ce champ est absent sinon. Variable d'environnement : JSON `[{"nom", "ville"}]`, `[]` pour les désactiver.
+- `MARGE_LEURRES` (3) : avance nécessaire à un leurre pour l'emporter. À 0, nos propres monuments sont rejetés.
+- `POIDS_PROXIMITE` (4) : pénalise les candidats plus éloignés que le plus proche, si `distanceMetres` est fourni.
+
+Un monument ajouté à la base doit être retiré de `MONUMENTS_LEURRES`. Mesures : [evaluation/README.md](evaluation/README.md).

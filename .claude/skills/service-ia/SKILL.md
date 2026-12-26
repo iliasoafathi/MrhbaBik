@@ -9,8 +9,9 @@ Un seul service FastAPI, deux endpoints. **Aucun entraînement de modèle** : in
 
 ## Endpoints (contrat figé, utilisé par le back-end)
 
-`POST /recognize` — multipart : `image` (fichier) + `candidats` (JSON `[{"code","nom","ville"}]`)
-→ `{"codeMonument": "KOUTOUBIA" | null, "scoreConfiance": 0.0..1.0}`
+`POST /recognize` — multipart : `image` (fichier) + `candidats` (JSON `[{"code","nom","ville","distanceMetres"?}]`)
+→ `{"codeMonument": "KOUTOUBIA" | null, "scoreConfiance": 0.0..1.0, "monumentProche"?: "Bab Agnaou Gate"}`
+(`monumentProche` : seulement si un leurre l'emporte, avec `codeMonument` null)
 
 `POST /sentiment` — JSON `{"texte": "..."}`
 → `{"sentiment": "POSITIF" | "NEUTRE" | "NEGATIF", "score": 0.0..1.0}`
@@ -27,6 +28,9 @@ Un seul service FastAPI, deux endpoints. **Aucun entraînement de modèle** : in
     monuments d'une même ville.
   - Garder ces classes étroites : pas de classe « personne » générique (selfies devant les monuments), ni « intérieur »
     générique (médersas et palais de la Bahia photographiés de l'intérieur).
+  - Leurres (`MONUMENTS_LEURRES`) : monuments absents de la base, en classes négatives nommées, avec `MARGE_LEURRES`.
+    Retirer de la liste un monument ajouté à la base. `POIDS_PROXIMITE` départage les candidats selon la distance.
+    Régler sur le jeu de réglage d'`evaluation/`, jamais sur le jeu de test.
   - Softmax sur les similarités ; si une classe négative gagne ou score < `SEUIL_VISION` (défaut 0.6,
     variable d'environnement) → `codeMonument = null`.
 - Sentiment : `cardiffnlp/twitter-xlm-roberta-base-sentiment` ; mapper les labels vers POSITIF / NEUTRE / NEGATIF.

@@ -9,7 +9,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSelectModule } from '@angular/material/select';
 import { DEVISES, Devise, ProfilDto } from '../../../core/auth/auth.models';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { AuthService, messageErreur } from '../../../core/auth/auth.service';
 import { ProfilService } from '../profil.service';
 
@@ -17,6 +17,7 @@ import { ProfilService } from '../profil.service';
   selector: 'app-profil',
   imports: [
     DatePipe,
+    RouterLink,
     ReactiveFormsModule,
     MatCardModule,
     MatFormFieldModule,

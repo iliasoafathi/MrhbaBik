@@ -1,0 +1,28 @@
+@use '../admin';
+
+.avis {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-1);
+  padding: var(--espace-2);
+}
+
+.ligne {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--espace-1) var(--espace-2);
+}
+
+.lieu {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--c-sarcelle);
+  font-weight: 600;
+}
+
+.texte {
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}

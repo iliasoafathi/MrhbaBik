@@ -72,6 +72,7 @@ public class SecurityConfig {
                         .requestMatchers(ROUTES_PUBLIQUES).permitAll()
                         .requestMatchers(HttpMethod.GET, CONSULTATIONS_PUBLIQUES).permitAll()
                         .requestMatchers(HttpMethod.POST, CALCULS_PUBLICS).permitAll()
+                        .requestMatchers("/api/admin/**").hasRole("ADMIN") // EF-31 à EF-33
                         .anyRequest().authenticated())
                 .exceptionHandling(e -> e
                         .authenticationEntryPoint((req, rep, ex) -> ecrireErreur(rep,

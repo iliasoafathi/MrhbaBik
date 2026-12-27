@@ -38,7 +38,9 @@ export class App {
 
   protected readonly entrees = computed<EntreeNavigation[]>(() => [
     { libelle: 'Accueil', icone: 'home', lien: '/' },
-    { libelle: 'Planifier', icone: 'route', lien: '/planifier' },
+    this.auth.estAdmin()
+      ? { libelle: 'Admin', icone: 'admin_panel_settings', lien: '/admin' }
+      : { libelle: 'Planifier', icone: 'route', lien: '/planifier' },
     { libelle: 'Scanner', icone: 'photo_camera', lien: '/scanner', principale: true },
     { libelle: 'Explorer', icone: 'explore', lien: '/explorer' },
     this.auth.estConnecte()

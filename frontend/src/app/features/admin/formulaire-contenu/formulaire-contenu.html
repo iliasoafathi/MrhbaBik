@@ -1,0 +1,47 @@
+<h2 mat-dialog-title>{{ donnees.element ? 'Modifier' : 'Ajouter' }} : {{ type.singulier }}</h2>
+<form [formGroup]="formulaire" (ngSubmit)="enregistrer()" novalidate>
+  <mat-dialog-content>
+    <div class="champs">
+      @for (c of type.champs; track c.cle) {
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" [class.large]="c.type === 'long'">
+          <mat-label>{{ c.libelle }}</mat-label>
+          @if (estChoix(c)) {
+            <mat-select [formControlName]="c.cle" [required]="!!c.obligatoire">
+              @if (!c.obligatoire) {
+                <mat-option [value]="null">{{ c.vide ?? 'Aucun' }}</mat-option>
+              }
+              @for (o of options(c); track o.valeur) {
+                <mat-option [value]="o.valeur">{{ o.libelle }}</mat-option>
+              }
+            </mat-select>
+          } @else if (c.type === 'long') {
+            <textarea matInput rows="4" [formControlName]="c.cle" [required]="!!c.obligatoire"></textarea>
+          } @else {
+            <input
+              matInput
+              [type]="typeInput(c)"
+              [formControlName]="c.cle"
+              [required]="!!c.obligatoire"
+              [attr.step]="c.type === 'nombre' ? 'any' : null"
+              [attr.min]="c.min ?? null"
+              [attr.max]="c.plafond ?? null"
+            />
+          }
+          @if (c.aide) {
+            <mat-hint>{{ c.aide }}</mat-hint>
+          }
+          <mat-error>{{ message(c) }}</mat-error>
+        </mat-form-field>
+      }
+    </div>
+    @if (erreur(); as message) {
+      <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+    }
+  </mat-dialog-content>
+  <mat-dialog-actions align="end">
+    <button mat-button type="button" mat-dialog-close [disabled]="enCours()">Annuler</button>
+    <button mat-flat-button type="submit" [disabled]="enCours()">
+      {{ enCours() ? 'Enregistrement…' : 'Enregistrer' }}
+    </button>
+  </mat-dialog-actions>
+</form>

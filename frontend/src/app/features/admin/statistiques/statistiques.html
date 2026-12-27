@@ -1,0 +1,83 @@
+<section class="section">
+  <header class="entete-section">
+    <h2 class="titre-section">Statistiques des sentiments</h2>
+    @if (filtre()) {
+      <button mat-button type="button" (click)="reinitialiser()">Effacer les filtres</button>
+    }
+  </header>
+
+  @if (erreurLieux(); as message) {
+    <div class="bloc-erreur">
+      <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+      <button mat-stroked-button type="button" (click)="chargerLieux()">Réessayer</button>
+    </div>
+  }
+
+  <div class="filtres">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Lieu</mat-label>
+      <mat-select [value]="lieuId()" (valueChange)="changerLieu($event)">
+        <mat-option [value]="null">Tous les lieux</mat-option>
+        @for (l of lieux(); track l.id) {
+          <mat-option [value]="l.id">{{ l.nom }} ({{ l.ville }})</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Du</mat-label>
+      <input matInput type="date" [value]="debut()" (change)="changerDebut($any($event.target).value)" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Au</mat-label>
+      <input matInput type="date" [value]="fin()" (change)="changerFin($any($event.target).value)" />
+    </mat-form-field>
+  </div>
+
+  @if (periodeInvalide()) {
+    <p class="message erreur" role="alert">
+      <mat-icon aria-hidden="true">error</mat-icon>La fin de la période doit suivre son début.
+    </p>
+  } @else if (erreur(); as message) {
+    <div class="bloc-erreur">
+      <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+      <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+    </div>
+  } @else if (chargement() && !stats()) {
+    <div class="squelette" aria-hidden="true"></div>
+    <p class="visuellement-cache" role="status">Chargement des statistiques…</p>
+  } @else if (stats(); as s) {
+    @if (s.total === 0) {
+      <div class="vide carte" aria-live="polite">
+        <mat-icon class="icone-vide" aria-hidden="true">donut_large</mat-icon>
+        <p>{{ filtre() ? 'Aucun avis pour ce lieu ou cette période.' : 'Aucun avis pour le moment.' }}</p>
+      </div>
+    } @else {
+      <div class="resultats" [attr.aria-busy]="chargement()">
+        <div class="carte graphique">
+          <div class="toile">
+            <canvas
+              baseChart
+              type="doughnut"
+              [data]="graphique()"
+              [options]="options"
+              role="img"
+              aria-label="Répartition des avis par sentiment, détaillée dans la liste voisine"
+            ></canvas>
+          </div>
+        </div>
+        <div class="carte detail">
+          <p class="total" aria-live="polite"><strong>{{ s.total }}</strong> avis</p>
+          <ul class="liste">
+            @for (l of lignes(); track l.sentiment) {
+              <li>
+                <app-badge-sentiment [sentiment]="l.sentiment" />
+                <span class="nombre">{{ l.nombre }}</span>
+                <span class="texte-secondaire part">{{ l.part | percent: '1.0-0' }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      </div>
+    }
+  }
+</section>

@@ -1,0 +1,110 @@
+<section class="section">
+  <nav class="puces multiligne" aria-label="Type de contenu">
+    @for (t of types; track t.ressource) {
+      <a
+        class="puce"
+        [routerLink]="['/admin/contenu', t.ressource]"
+        [attr.aria-current]="t.ressource === type().ressource ? 'page' : null"
+      >
+        <mat-icon aria-hidden="true">{{ t.icone }}</mat-icon>{{ t.libelle }}
+      </a>
+    }
+  </nav>
+
+  <header class="entete">
+    <div>
+      <h2 class="titre-section">{{ type().libelle }}</h2>
+      @if (!chargement() && !erreur()) {
+        <p class="texte-secondaire" aria-live="polite">{{ total() }} élément{{ total() > 1 ? 's' : '' }}</p>
+      }
+    </div>
+    <button mat-flat-button type="button" [disabled]="!referentielsPrets()" (click)="ouvrir(null)">
+      <mat-icon aria-hidden="true">add</mat-icon>Ajouter
+    </button>
+  </header>
+
+  @if (erreurReferentiels(); as message) {
+    <div class="bloc-erreur">
+      <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+      <button mat-stroked-button type="button" (click)="chargerReferentiels()">Réessayer</button>
+    </div>
+  }
+  @if (succes(); as message) {
+    <p class="message succes" role="status"><mat-icon aria-hidden="true">check_circle</mat-icon>{{ message }}</p>
+  }
+  @if (erreurAction(); as message) {
+    <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+  }
+
+  <div class="filtres">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Rechercher</mat-label>
+      <mat-icon matPrefix aria-hidden="true">search</mat-icon>
+      <input matInput type="search" [value]="recherche()" (input)="changerRecherche($any($event.target).value)" />
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>Ville</mat-label>
+      <mat-select [value]="villeId()" (valueChange)="changerVille($event)">
+        <mat-option [value]="null">Toutes les villes</mat-option>
+        @for (v of villes(); track v.id) {
+          <mat-option [value]="v.id">{{ v.nom }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+  </div>
+
+  @if (erreur(); as message) {
+    <div class="bloc-erreur">
+      <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+      <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+    </div>
+  } @else if (chargement() && elements().length === 0) {
+    <div class="liste" aria-hidden="true">
+      <div class="squelette"></div>
+      <div class="squelette"></div>
+      <div class="squelette"></div>
+    </div>
+    <p class="visuellement-cache" role="status">Chargement du contenu…</p>
+  } @else if (elements().length === 0) {
+    <div class="vide carte" aria-live="polite">
+      <mat-icon class="icone-vide" aria-hidden="true">{{ type().icone }}</mat-icon>
+      <p>{{ filtre() ? 'Aucun élément ne correspond à ces critères.' : 'Aucun élément pour le moment.' }}</p>
+      @if (filtre()) {
+        <button mat-stroked-button type="button" (click)="effacerFiltres()">Effacer les filtres</button>
+      }
+    </div>
+  } @else {
+    <ul class="liste" [attr.aria-busy]="chargement()">
+      @for (e of elements(); track e.id) {
+        <li class="carte element">
+          <span class="icone-accent"><mat-icon aria-hidden="true">{{ type().icone }}</mat-icon></span>
+          <span class="infos">
+            <strong>{{ type().titre(e) }}</strong>
+            <span class="texte-secondaire details">{{ type().details(e) }}</span>
+          </span>
+          <span class="actions">
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="'Modifier ' + type().titre(e)"
+              [disabled]="!referentielsPrets()"
+              (click)="ouvrir(e)"
+            >
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button
+              mat-icon-button
+              type="button"
+              [attr.aria-label]="'Supprimer ' + type().titre(e)"
+              [disabled]="suppression()"
+              (click)="supprimer(e)"
+            >
+              <mat-icon>delete</mat-icon>
+            </button>
+          </span>
+        </li>
+      }
+    </ul>
+    <app-pagination-admin [page]="page()" [total]="totalPages()" [enCours]="chargement()" (changer)="charger($event)" />
+  }
+</section>

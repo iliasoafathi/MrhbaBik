@@ -1,6 +1,7 @@
 package ma.pfa.tourisme.planning.service;
 
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
@@ -27,6 +28,7 @@ import ma.pfa.tourisme.planning.dto.VoyageGenereDto;
 import ma.pfa.tourisme.planning.dto.VoyageResumeDto;
 import ma.pfa.tourisme.planning.dto.VoyageSauvegardeDto;
 import ma.pfa.tourisme.planning.entity.JourItineraire;
+import ma.pfa.tourisme.planning.entity.Thematique;
 import ma.pfa.tourisme.planning.entity.Voyage;
 import ma.pfa.tourisme.planning.repository.VoyageRepository;
 import org.hibernate.Hibernate;
@@ -119,13 +121,16 @@ public class PlanningService {
     private VoyageGenereDto versProgramme(Voyage voyage, BudgetDto budget) {
         List<Ville> etapes = etapesOrdonnees(voyage);
         List<Ville> villes = Stream.concat(Stream.of(voyage.getDestinationPrincipale()), etapes.stream()).toList();
+        // Copie dans la transaction : la collection Hibernate ne peut plus être lue à la sérialisation JSON.
+        Set<Thematique> thematiques = EnumSet.noneOf(Thematique.class);
+        thematiques.addAll(voyage.getThematiques());
         return new VoyageGenereDto(
                 voyage.getTitre(),
                 voyage.getDureeJours(),
                 voyage.getDevise(),
                 voyage.getStanding(),
                 voyage.getCompagnons(),
-                voyage.getThematiques(),
+                thematiques,
                 versDto(voyage.getDestinationPrincipale()),
                 etapes.stream().map(PlanningService::versDto).toList(),
                 budget,

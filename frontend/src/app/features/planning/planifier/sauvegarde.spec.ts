@@ -72,18 +72,37 @@ describe('Planifier : sauvegarde', () => {
   beforeEach(() => sessionStorage.clear());
   afterEach(() => http.verify());
 
-  it('envoie un visiteur à la connexion en gardant son voyage', () => {
+  it('floute le programme d’un visiteur et l’invite à créer un compte ou se connecter', () => {
     memoriserBrouillon({ criteres: CRITERES, voyage: VOYAGE });
     const fixture = creer(false);
     fixture.detectChanges();
+    const el = fixture.nativeElement as HTMLElement;
+    const action = (libelle: string) =>
+      [...el.querySelectorAll<HTMLButtonElement>('.invitation button')].find((b) =>
+        b.textContent?.includes(libelle),
+      )!;
 
-    bouton(fixture.nativeElement)!.click();
+    const flou = el.querySelector('.flou')!;
+    expect(flou.hasAttribute('inert')).toBe(true);
+    expect(flou.getAttribute('aria-hidden')).toBe('true');
+    expect(flou.querySelector('app-resultat')).not.toBeNull();
+    expect(bouton(el)).toBeUndefined();
 
+    action('Créer un compte').click();
+    expect(router.navigate).toHaveBeenCalledWith(['/inscription'], {
+      queryParams: { retour: '/planifier' },
+    });
+    action('Se connecter').click();
     expect(router.navigate).toHaveBeenCalledWith(['/connexion'], {
-      queryParams: { retour: '/planifier?sauvegarder=1' },
+      queryParams: { retour: '/planifier' },
     });
     expect(JSON.parse(sessionStorage.getItem('planning.brouillon')!).criteres).toEqual(CRITERES);
     http.expectNone('/api/voyages');
+
+    action('Modifier mes critères').click();
+    fixture.detectChanges();
+    expect(el.querySelector('.apercu')).toBeNull();
+    expect(sessionStorage.getItem('planning.brouillon')).toBeNull();
   });
 
   it('au retour de la connexion, réaffiche le voyage et le sauvegarde avec ses critères', () => {
@@ -118,6 +137,8 @@ describe('Planifier : sauvegarde', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Séjour à Marrakech');
+    expect(fixture.nativeElement.querySelector('.flou')).toBeNull();
+    expect(bouton(fixture.nativeElement)).toBeDefined();
     http.expectNone('/api/voyages');
   });
 });

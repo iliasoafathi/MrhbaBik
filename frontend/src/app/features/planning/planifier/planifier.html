@@ -1,30 +1,52 @@
 <app-onglets-planning>
   @if (voyage(); as v) {
-    <app-resultat [voyage]="v" (modifier)="modifier()">
-      @if (peutSauvegarder()) {
-        <div class="sauvegarde">
-          @if (erreurSauvegarde(); as message) {
-            <p class="message erreur" role="alert">
-              <mat-icon aria-hidden="true">error</mat-icon>{{ message }}
-            </p>
-          }
-          <button
-            mat-flat-button
-            type="button"
-            [disabled]="sauvegardeEnCours()"
-            (click)="sauvegarder()"
-          >
-            <mat-icon>bookmark_add</mat-icon>
-            {{ sauvegardeEnCours() ? 'Sauvegarde en cours…' : 'Sauvegarder ce voyage' }}
-          </button>
-          @if (!auth.estConnecte()) {
-            <p class="texte-secondaire">
-              Connectez-vous pour le retrouver dans « Mes voyages » : il ne sera pas perdu.
-            </p>
-          }
+    @if (!auth.estConnecte()) {
+      <section class="apercu" aria-labelledby="titre-invitation">
+        <div class="flou" inert aria-hidden="true">
+          <app-resultat [voyage]="v" />
         </div>
-      }
-    </app-resultat>
+        <div class="invitation carte">
+          <span class="icone-accent"><mat-icon aria-hidden="true">lock</mat-icon></span>
+          <h1 class="titre-section" id="titre-invitation">Votre programme est prêt !</h1>
+          <p>
+            Créez un compte ou connectez-vous pour découvrir votre itinéraire jour par jour et
+            profiter de tous nos services.
+          </p>
+          <div class="choix">
+            <button mat-flat-button type="button" (click)="rejoindre('/inscription')">
+              <mat-icon aria-hidden="true">person_add</mat-icon>Créer un compte
+            </button>
+            <button mat-stroked-button type="button" (click)="rejoindre('/connexion')">
+              <mat-icon aria-hidden="true">login</mat-icon>Se connecter
+            </button>
+            <button mat-button type="button" (click)="modifier()">
+              <mat-icon aria-hidden="true">tune</mat-icon>Modifier mes critères
+            </button>
+          </div>
+        </div>
+      </section>
+    } @else {
+      <app-resultat [voyage]="v" (modifier)="modifier()">
+        @if (peutSauvegarder()) {
+          <div class="sauvegarde">
+            @if (erreurSauvegarde(); as message) {
+              <p class="message erreur" role="alert">
+                <mat-icon aria-hidden="true">error</mat-icon>{{ message }}
+              </p>
+            }
+            <button
+              mat-flat-button
+              type="button"
+              [disabled]="sauvegardeEnCours()"
+              (click)="sauvegarder()"
+            >
+              <mat-icon>bookmark_add</mat-icon>
+              {{ sauvegardeEnCours() ? 'Sauvegarde en cours…' : 'Sauvegarder ce voyage' }}
+            </button>
+          </div>
+        }
+      </app-resultat>
+    }
   } @else {
     <section class="planifier">
       <header class="entete">

@@ -2,7 +2,7 @@ import { CriteresVoyageRequest, VoyageGenereDto } from './planning.models';
 
 const CLE = 'planning.brouillon';
 
-/** Voyage généré par un visiteur, gardé le temps de la connexion pour ne pas le perdre (EF-18). */
+/** Voyage généré par un visiteur, gardé le temps de la connexion ou de l'inscription pour ne pas le perdre. */
 export interface BrouillonVoyage {
   criteres: CriteresVoyageRequest;
   voyage: VoyageGenereDto;

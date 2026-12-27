@@ -54,8 +54,8 @@ export function resumeDuree(jours: number): string {
 
 /**
  * Parcours en 3 étapes (EF-12 à EF-14), affichage du programme généré (EF-15 à EF-17) et sauvegarde (EF-18).
- * Un visiteur qui sauvegarde passe par la connexion : le voyage est gardé en sessionStorage, puis repris ici
- * et sauvegardé automatiquement au retour.
+ * Un visiteur ne voit qu'un aperçu flouté du programme : le voyage est gardé en sessionStorage pendant
+ * l'inscription ou la connexion, puis affiché en clair au retour.
  */
 @Component({
   selector: 'app-planifier',
@@ -182,6 +182,7 @@ export class Planifier implements OnInit {
     this.restaurerCriteres(brouillon.criteres);
     this.criteresVoyage.set(brouillon.criteres);
     this.voyage.set(brouillon.voyage);
+    this.garderPourVisiteur();
     if (
       this.route.snapshot.queryParamMap.has('sauvegarder') &&
       this.auth.token !== null &&
@@ -275,6 +276,7 @@ export class Planifier implements OnInit {
       next: (v) => {
         this.voyage.set(v);
         this.criteresVoyage.set(criteres);
+        this.garderPourVisiteur();
         this.erreurSauvegarde.set(null);
         this.generation.set(false);
         window.scrollTo({ top: 0 });
@@ -286,7 +288,22 @@ export class Planifier implements OnInit {
     });
   }
 
-  /** EF-18 : authentification requise ; un visiteur est envoyé à la connexion sans perdre son voyage. */
+  /** Inscription ou connexion depuis l'aperçu flouté, puis retour au programme. */
+  protected rejoindre(page: '/inscription' | '/connexion'): void {
+    this.garderPourVisiteur();
+    this.router.navigate([page], { queryParams: { retour: '/planifier' } });
+  }
+
+  /** Garde le voyage d'un visiteur, même s'il passe par l'entrée « Connexion » de la navigation. */
+  private garderPourVisiteur(): void {
+    const criteres = this.criteresVoyage();
+    const voyage = this.voyage();
+    if (criteres && voyage && this.auth.token === null) {
+      memoriserBrouillon({ criteres, voyage });
+    }
+  }
+
+  /** EF-18 : authentification requise ; si la session a expiré, connexion sans perdre le voyage. */
   protected sauvegarder(): void {
     const criteres = this.criteresVoyage();
     const voyage = this.voyage();
@@ -319,6 +336,7 @@ export class Planifier implements OnInit {
 
   /** Retour au formulaire, critères conservés. */
   protected modifier(): void {
+    reprendreBrouillon();
     this.voyage.set(null);
   }
 }

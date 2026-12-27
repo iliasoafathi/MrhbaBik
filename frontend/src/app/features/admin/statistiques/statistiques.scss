@@ -1,0 +1,43 @@
+@use '../admin';
+
+.resultats {
+  display: grid;
+  gap: var(--espace-2);
+  grid-template-columns: minmax(0, 1fr);
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.toile {
+  position: relative;
+  height: 320px;
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--espace-2);
+  }
+}
+
+.total strong {
+  font-size: 28px;
+  line-height: 36px;
+}
+
+.nombre {
+  margin-left: auto;
+  font-weight: 600;
+}
+
+.part {
+  min-width: 48px;
+  text-align: right;
+}

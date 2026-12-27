@@ -84,4 +84,5 @@ Hors `FicheCulturelle`, les classes, les énumérations du domaine et les relati
 | [ ] | 13/12/2026 | Page 1, cas d'utilisation global | Même correction si la reconnaissance y est réservée au Voyageur | Idem |
 | [ ] | 13/12/2026 | Page 10, séquence « Reconnaître un monument » | `compresserImage` est fait par le navigateur avant l'envoi ; recherche des monuments proches **avant** l'appel à l'IA ; cas « service indisponible » et « aucun monument proche » ajoutés | Voir `docs/sequences.md` |
 | [ ] | 26/12/2026 | Page 7, cas d'utilisation M5 | « Modifier son avis » ajouté pour le Voyageur | Un seul avis par lieu : il doit pouvoir le corriger |
+| [ ] | 27/12/2026 | Page 4, cas d'utilisation M2 | Le **Visiteur** génère un itinéraire (EF-15 à EF-17) mais n'en voit qu'un aperçu flouté ; le programme complet est affiché après inscription ou connexion | Inviter le visiteur à créer un compte |
 | [ ] | 26/12/2026 | Page 11, séquence « Publier un avis » | Cas « IA indisponible » (avis publié sans sentiment) et « avis déjà publié » ajoutés ; réanalyse périodique des avis non analysés | Voir `docs/sequences.md` |

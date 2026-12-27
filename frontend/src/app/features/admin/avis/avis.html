@@ -1,0 +1,64 @@
+<section class="section">
+  <header class="entete-section">
+    <h2 class="titre-section">Avis des voyageurs</h2>
+    @if (!chargement() && !erreur()) {
+      <p class="texte-secondaire" aria-live="polite">{{ total() }} avis</p>
+    }
+  </header>
+
+  <p class="encart-conseil">
+    <mat-icon aria-hidden="true">visibility</mat-icon>
+    Consultation seule : seul l'auteur d'un avis peut le modifier ou le supprimer.
+  </p>
+
+  <div class="puces" role="group" aria-label="Filtrer par sentiment">
+    @for (f of filtres; track f.libelle) {
+      <button type="button" class="puce" [attr.aria-pressed]="filtre() === f.code" (click)="choisirFiltre(f.code)">
+        <mat-icon aria-hidden="true">{{ f.icone }}</mat-icon>{{ f.libelle }}
+      </button>
+    }
+  </div>
+
+  @if (erreur(); as message) {
+    <div class="bloc-erreur">
+      <p class="message erreur" role="alert"><mat-icon aria-hidden="true">error</mat-icon>{{ message }}</p>
+      <button mat-stroked-button type="button" (click)="charger()">Réessayer</button>
+    </div>
+  } @else if (chargement() && avis().length === 0) {
+    <div class="liste" aria-hidden="true">
+      <div class="squelette"></div>
+      <div class="squelette"></div>
+    </div>
+    <p class="visuellement-cache" role="status">Chargement des avis…</p>
+  } @else if (avis().length === 0) {
+    <div class="vide carte" aria-live="polite">
+      <mat-icon class="icone-vide" aria-hidden="true">rate_review</mat-icon>
+      <p>{{ filtre() ? 'Aucun avis avec ce sentiment.' : 'Aucun avis pour le moment.' }}</p>
+      @if (filtre()) {
+        <button mat-stroked-button type="button" (click)="choisirFiltre(null)">Voir tous les avis</button>
+      }
+    </div>
+  } @else {
+    <ul class="liste" [attr.aria-busy]="chargement()">
+      @for (a of avis(); track a.id) {
+        <li class="carte avis">
+          <div class="ligne">
+            <a class="lieu" [routerLink]="lienLieu(a.lieuId, a.monument)">{{ a.lieu }}</a>
+            <span class="texte-secondaire">{{ a.ville }}</span>
+          </div>
+          <div class="ligne">
+            <strong>{{ a.auteur }}</strong>
+            <app-etoiles [note]="a.note" />
+            <app-badge-sentiment [sentiment]="a.sentiment" />
+            @if (a.scoreSentiment !== null) {
+              <span class="texte-secondaire">Confiance {{ a.scoreSentiment | percent: '1.0-0' }}</span>
+            }
+          </div>
+          <p class="texte">{{ a.texte }}</p>
+          <span class="texte-secondaire">{{ a.date | date: 'dd/MM/yyyy à HH:mm' }}</span>
+        </li>
+      }
+    </ul>
+    <app-pagination-admin [page]="page()" [total]="totalPages()" [enCours]="chargement()" (changer)="charger($event)" />
+  }
+</section>

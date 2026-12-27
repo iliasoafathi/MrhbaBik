@@ -14,8 +14,12 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
+import ma.pfa.tourisme.avis.dto.StatistiquesAvisDto;
+import ma.pfa.tourisme.avis.service.AvisAdminService;
 import java.util.Optional;
 import ma.pfa.tourisme.avis.dto.AvisDto;
 import ma.pfa.tourisme.avis.dto.AvisPublieDto;
@@ -57,6 +61,31 @@ class AvisAccesTest {
     private UtilisateurDetailsService utilisateurDetailsService;
     @MockitoBean
     private AvisService avisService;
+    @MockitoBean
+    private AvisAdminService avisAdminService;
+
+    @Test
+    void seulLAdministrateurConsulteTousLesAvisEtLesStatistiques() throws Exception {
+        when(avisAdminService.consulterAvis(null, 0, 20)).thenReturn(new PageImpl<>(List.of()));
+        when(avisAdminService.consulterStatistiquesAvis(7L, LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 31)))
+                .thenReturn(new StatistiquesAvisDto(Map.of(Sentiment.POSITIF, 3), 1, 4));
+        String stats = "/api/admin/avis/statistiques?lieuId=7&debut=2026-12-01&fin=2026-12-31";
+
+        for (String url : List.of("/api/admin/avis", stats, "/api/admin/avis/lieux")) {
+            mvc.perform(get(url)).andExpect(status().isUnauthorized());
+            mvc.perform(get(url).with(user(EMAIL).roles("VOYAGEUR"))).andExpect(status().isForbidden());
+        }
+        verifyNoInteractions(avisAdminService);
+
+        mvc.perform(get("/api/admin/avis").with(user("admin").roles("ADMIN"))).andExpect(status().isOk());
+        mvc.perform(get(stats).with(user("admin").roles("ADMIN")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.sentiments.POSITIF").value(3))
+                .andExpect(jsonPath("$.total").value(4));
+        mvc.perform(get("/api/admin/avis/lieux").with(user("admin").roles("ADMIN"))).andExpect(status().isOk());
+        mvc.perform(delete("/api/admin/avis").with(user("admin").roles("ADMIN")))
+                .andExpect(status().isMethodNotAllowed());
+    }
 
     @Test
     void unVisiteurConsulteEtFiltreLesAvis() throws Exception {

@@ -1,7 +1,10 @@
 package ma.pfa.tourisme.avis.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import ma.pfa.tourisme.avis.dto.CompteSentiment;
+import ma.pfa.tourisme.avis.dto.LieuAvecAvisDto;
 import ma.pfa.tourisme.avis.dto.ResumeAvisDto;
 import ma.pfa.tourisme.avis.entity.Avis;
 import ma.pfa.tourisme.avis.entity.Sentiment;
@@ -27,6 +30,33 @@ public interface AvisRepository extends JpaRepository<Avis, Long> {
     Optional<Avis> findByVoyageurIdAndLieuId(Long voyageurId, Long lieuId);
 
     boolean existsByVoyageurIdAndLieuId(Long voyageurId, Long lieuId);
+
+    boolean existsByLieuId(Long lieuId);
+
+    /** Tous les avis de la plateforme (EF-32), auteur et lieu chargés. */
+    @EntityGraph(attributePaths = {"voyageur", "lieu", "lieu.ville"})
+    Page<Avis> findAvecLieuBy(Pageable pageable);
+
+    @EntityGraph(attributePaths = {"voyageur", "lieu", "lieu.ville"})
+    Page<Avis> findAvecLieuBySentiment(Sentiment sentiment, Pageable pageable);
+
+    /** Nombre d'avis par sentiment (null = non analysé) sur [debut, fin[ (EF-33). */
+    @Query("""
+            select new ma.pfa.tourisme.avis.dto.CompteSentiment(a.sentiment, count(a)) from Avis a
+            where (:lieuId is null or a.lieu.id = :lieuId) and a.date >= :debut and a.date < :fin
+            group by a.sentiment
+            """)
+    List<CompteSentiment> compterParSentiment(@Param("lieuId") Long lieuId, @Param("debut") LocalDateTime debut,
+                                              @Param("fin") LocalDateTime fin);
+
+    /** Lieux ayant au moins un avis, pour filtrer les statistiques (EF-33). */
+    @Query("""
+            select new ma.pfa.tourisme.avis.dto.LieuAvecAvisDto(l.id, l.nom, v.nom, count(a))
+            from Avis a join a.lieu l join l.ville v
+            group by l.id, l.nom, v.nom
+            order by l.nom, l.id
+            """)
+    List<LieuAvecAvisDto> lieuxAvecAvis();
 
     @EntityGraph(attributePaths = {"voyageur", "lieu"})
     Optional<Avis> findAvecVoyageurEtLieuById(Long id);

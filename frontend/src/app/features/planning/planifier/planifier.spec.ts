@@ -106,6 +106,10 @@ describe('Planifier', () => {
     expect(texte).toContain('Marrakech et Fès · 4 jours');
     expect(texte).toContain('Demi-journée libre : temps de repos');
     expect(texte).toContain('Libre');
+    // Visiteur : aperçu flouté et voyage gardé pour la connexion.
+    expect((fixture.nativeElement as HTMLElement).querySelector('.invitation')).not.toBeNull();
+    expect(sessionStorage.getItem('planning.brouillon')).not.toBeNull();
+    sessionStorage.clear();
   });
 
   it('ne génère rien sans thématique ni budget', () => {

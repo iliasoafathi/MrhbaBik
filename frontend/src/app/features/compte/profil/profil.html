@@ -90,6 +90,13 @@
       </mat-card-content>
     </mat-card>
 
+    @if (p.role === 'ADMIN') {
+      <a mat-stroked-button routerLink="/admin">
+        <mat-icon>admin_panel_settings</mat-icon>
+        Espace d'administration
+      </a>
+    }
+
     <button mat-stroked-button class="deconnexion" type="button" (click)="deconnexion()">
       <mat-icon>logout</mat-icon>
       Se déconnecter

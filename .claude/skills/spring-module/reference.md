@@ -105,4 +105,5 @@ lienReservation String — reserver() : String (renvoie le lien partenaire)
 - `Avis.sentiment` et `scoreSentiment` viennent de l'endpoint `/sentiment` de service-ia à la publication.
   Si l'IA est indisponible, l'avis est publié sans sentiment (« Non analysé ») et `ReanalyseAvis` le complète plus tard.
 - Un voyageur a au plus un avis par lieu ; lui seul peut le modifier ou le supprimer.
-- Un Visiteur peut générer un voyage sans le sauvegarder ; seul un Voyageur connecté le persiste.
+- Un Visiteur peut générer un voyage sans le sauvegarder, mais n'en voit qu'un aperçu flouté tant qu'il n'est pas
+  connecté ; seul un Voyageur connecté le persiste.

@@ -22,7 +22,7 @@ Le système distingue trois acteurs humains et cinq systèmes externes ; le Voya
 
 | Acteur | Type | Rôle |
 | --- | --- | --- |
-| Visiteur | Humain, non authentifié | Consulte le tableau de bord, les lieux, le catalogue, les avis ; génère un itinéraire sans le sauvegarder ; s'inscrit |
+| Visiteur | Humain, non authentifié | Consulte le tableau de bord, les lieux, le catalogue, les avis ; génère un itinéraire dont il ne voit qu'un aperçu flouté ; s'inscrit |
 | Voyageur | Humain, authentifié (hérite du Visiteur) | Sauvegarde et partage ses voyages, gère ses favoris, publie des avis, reconnaît des monuments |
 | Administrateur | Humain, authentifié | Gère le contenu touristique ; consulte les avis et leurs statistiques, sans les modifier |
 | API Météo (Open-Meteo) | Système externe | Fournit la météo locale |
@@ -51,7 +51,7 @@ Le MVP couvre 33 exigences réparties sur six modules ; chaque exigence correspo
 | EF-12 | M2 Planning | Choisir la ville principale et des étapes facultatives | Visiteur |
 | EF-13 | M2 Planning | Choisir la durée du séjour, de 1 à 14 jours | Visiteur |
 | EF-14 | M2 Planning | Définir devise, standing, thématiques et compagnons de voyage | Visiteur |
-| EF-15 | M2 Planning | Générer automatiquement un programme jour par jour | Visiteur |
+| EF-15 | M2 Planning | Générer automatiquement un programme jour par jour ; aperçu flouté pour le Visiteur, programme complet après inscription ou connexion | Visiteur |
 | EF-16 | M2 Planning | Calculer le budget global et journalier, réparti 40 % hébergement, 30 % restauration, 30 % transports et visites | Visiteur |
 | EF-17 | M2 Planning | Présenter les plats emblématiques de la région | Visiteur |
 | EF-18 | M2 Planning | Sauvegarder un voyage (authentification requise) | Voyageur |

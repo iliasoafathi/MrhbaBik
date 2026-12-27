@@ -1,0 +1,52 @@
+@use '../admin';
+
+a.puce {
+  text-decoration: none;
+
+  &[aria-current='page'] {
+    background: var(--c-sarcelle);
+    border-color: var(--c-sarcelle);
+    color: var(--c-blanc);
+  }
+}
+
+.entete {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--espace-2);
+}
+
+.element {
+  display: flex;
+  align-items: center;
+  gap: var(--espace-2);
+  padding: var(--espace-2);
+
+  @media (max-width: 599px) {
+    .icone-accent {
+      display: none;
+    }
+  }
+}
+
+.infos {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.details {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.actions {
+  display: flex;
+  flex-shrink: 0;
+}

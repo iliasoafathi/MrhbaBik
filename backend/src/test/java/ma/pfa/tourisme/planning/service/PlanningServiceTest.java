@@ -157,6 +157,9 @@ class PlanningServiceTest {
         assertThat(dto.programme().jours()).allSatisfy(j -> assertThat(j.activites()).hasSize(1));
         // Coûts déjà répartis à la sauvegarde : la consultation ne les recalcule pas.
         assertThat(dto.programme().jours().get(0).coutJour()).isEqualTo(123);
+        // Copie détachée de la collection de l'entité, lisible après la fin de la transaction.
+        assertThat(dto.programme().thematiques()).isNotSameAs(v.getThematiques())
+                .containsExactlyInAnyOrderElementsOf(v.getThematiques());
     }
 
     @Test

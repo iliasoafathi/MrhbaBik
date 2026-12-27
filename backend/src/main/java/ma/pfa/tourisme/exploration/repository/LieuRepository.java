@@ -6,11 +6,19 @@ import org.springframework.data.domain.Limit;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import ma.pfa.tourisme.exploration.entity.Lieu;
+import org.springframework.data.jpa.domain.Specification;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
-public interface LieuRepository extends JpaRepository<Lieu, Long> {
+public interface LieuRepository extends JpaRepository<Lieu, Long>, JpaSpecificationExecutor<Lieu> {
+
+    /** Liste d'administration (EF-31), ville chargée. */
+    @Override
+    @EntityGraph(attributePaths = "ville")
+    Page<Lieu> findAll(Specification<Lieu> spec, Pageable pageable);
 
     Page<Lieu> findByVilleIdAndCategorie(Long villeId, CategorieLieu categorie, Pageable pageable);
 

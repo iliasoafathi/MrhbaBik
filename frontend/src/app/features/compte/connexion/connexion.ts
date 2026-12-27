@@ -54,7 +54,10 @@ export class Connexion {
     this.enCours.set(true);
     this.erreur.set(null);
     this.auth.connexion(this.formulaire.getRawValue()).subscribe({
-      next: () => this.router.navigateByUrl(cheminInterne(this.retour)),
+      next: () =>
+        this.router.navigateByUrl(
+          !this.retour && this.auth.estAdmin() ? '/admin' : cheminInterne(this.retour),
+        ),
       error: (e: unknown) => {
         this.erreur.set(messageErreur(e));
         this.enCours.set(false);

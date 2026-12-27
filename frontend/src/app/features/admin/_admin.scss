@@ -1,0 +1,48 @@
+// Styles communs aux écrans d'administration.
+.filtres {
+  display: grid;
+  gap: var(--espace-2);
+  grid-template-columns: 1fr;
+
+  @media (min-width: 600px) {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  }
+}
+
+.liste {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espace-2);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.vide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--espace-2);
+  text-align: center;
+
+  p {
+    margin: 0;
+  }
+}
+
+.icone-vide {
+  width: 48px;
+  height: 48px;
+  font-size: 48px;
+  color: var(--c-sable);
+}
+
+.puce .mat-icon {
+  width: 20px;
+  height: 20px;
+  font-size: 20px;
+}
+
+p {
+  margin: 0;
+}
